@@ -16,4 +16,6 @@
     <data name="Booking.SlotTaken" xml:space="preserve"><value>Khung giờ này vừa có người khác đặt.</value></data>
     <data name="Booking.CampaignCodeAlreadyUsed" xml:space="preserve"><value>Bạn đã sử dụng mã giảm giá này rồi.</value></data>
     <data name="Identity.EmailTaken" xml:space="preserve"><value>Email này đã được đăng ký.</value></data>
+    <data name="Common.RouteNotFound" xml:space="preserve"><value>Địa chỉ yêu cầu không tồn tại.</value></data>
+    <data name="Common.BadRequest" xml:space="preserve"><value>Yêu cầu không hợp lệ.</value></data>
 </root> 
