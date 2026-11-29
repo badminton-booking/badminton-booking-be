@@ -38,7 +38,7 @@ public sealed class LoggingBehavior<TRequest, TResponse>(
         }
         else
         {
-            logger.LogWarning("Handled {Request} in {Elapsed} milliseconds", name, elapsed);
+            logger.LogInformation("Handled {Request} in {Elapsed} milliseconds", name, elapsed);
         }
 
         if (elapsed > SlowThresholdMilliseconds)

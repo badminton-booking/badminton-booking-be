@@ -16,4 +16,6 @@
     <data name="Booking.SlotTaken" xml:space="preserve"><value>This time slot has just been booked by someone else.</value></data>
     <data name="Booking.CampaignCodeAlreadyUsed" xml:space="preserve"><value>You have already used this voucher code.</value></data>
     <data name="Identity.EmailTaken" xml:space="preserve"><value>This email is already registered.</value></data>
+    <data name="Common.RouteNotFound" xml:space="preserve"><value>The requested address does not exist.</value></data>
+    <data name="Common.BadRequest" xml:space="preserve"><value>The request is not valid.</value></data>
 </root>
