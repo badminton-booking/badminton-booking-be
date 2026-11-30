@@ -1,5 +1,6 @@
 
 using be_rallyhubv2.application.dependencyInjection;
+using be_rallyhubv2.dependencyInjection.extensions;
 using be_rallyhubv2.dependencyInjection.openapi;
 using be_rallyhubv2.infrastructure.dependencyInjection;
 using be_rallyhubv2.persistence.dependencyInjection;
@@ -23,7 +24,8 @@ builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration)
     .AddPersistence(postgres)
-    .AddApiFoundation();
+    .AddApiFoundation()
+    .AddApiSecurity(builder.Configuration);
 
 var app = builder.Build();
 
