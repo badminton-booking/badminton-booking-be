@@ -34,6 +34,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected virtual Dictionary<string, string> Settings() => new()
     {
+        ["Cors:AllowedOrigins:0"] = "http://localhost:3000",
         ["ConnectionStrings:Postgres"] = _postgres.GetConnectionString(),
         ["ConnectionStrings:Redis"] = _redis.GetConnectionString(),
         ["Jwt:Issuer"] = "rallyhub-test",

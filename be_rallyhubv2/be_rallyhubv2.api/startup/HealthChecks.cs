@@ -47,8 +47,10 @@ public static class HealthCheckExtensions
         //live: tiến trình còn sống -> hệ thống triển khai dùng để quyết định có khởi động lại app không
         //ready: sẵn sàng nhận request(DB + redis) -> hệ thống dùng để quyết định có gửi request vào không
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false })
+            .DisableRateLimiting()
             .AllowAnonymous();
         app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) })
+            .DisableRateLimiting()
             .AllowAnonymous();
         return app;
     }

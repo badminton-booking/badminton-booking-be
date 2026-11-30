@@ -9,6 +9,8 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="8.1.0" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.22" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.10">
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -31,10 +33,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="dependencyInjection\extensions\" />
-      <Folder Include="dependencyInjection\options\" />
       <Folder Include="docs\db_configuration_code\" />
-      <Folder Include="security\" />
     </ItemGroup>
 
 </Project>
