@@ -18,4 +18,14 @@
     <data name="Identity.EmailTaken" xml:space="preserve"><value>Email này đã được đăng ký.</value></data>
     <data name="Common.RouteNotFound" xml:space="preserve"><value>Địa chỉ yêu cầu không tồn tại.</value></data>
     <data name="Common.BadRequest" xml:space="preserve"><value>Yêu cầu không hợp lệ.</value></data>
+    <data name="Identity.InvalidCredentials" xml:space="preserve"><value>Email hoặc mật khẩu không đúng.</value></data>
+    <data name="Identity.InvalidRefreshToken" xml:space="preserve"><value>Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</value></data>
+    <data name="Identity.InvalidGoogleToken" xml:space="preserve"><value>Đăng nhập Google thất bại. Vui lòng thử lại.</value></data>
+    <data name="Identity.EmailNotVerified" xml:space="preserve"><value>Email của bạn chưa được xác thực.</value></data>
+    <data name="Identity.AccountBanned" xml:space="preserve"><value>Tài khoản này đã bị khóa.</value></data>
+    <data name="Identity.GoogleEmailNotVerified" xml:space="preserve"><value>Email Google của bạn chưa được xác thực.</value></data>
+    <data name="Identity.EmailRequired" xml:space="preserve"><value>Vui lòng nhập email.</value></data>
+    <data name="Identity.EmailInvalid" xml:space="preserve"><value>Email không hợp lệ.</value></data>
+    <data name="Identity.PasswordRequired" xml:space="preserve"><value>Vui lòng nhập mật khẩu.</value></data>
+    <data name="Identity.IdTokenRequired" xml:space="preserve"><value>Thiếu mã đăng nhập Google.</value></data>
 </root> 

@@ -22,6 +22,7 @@ public static class ApiPipeline
 
         if (app.Environment.IsDevelopment())
         {
+            app.UseStaticFiles();//trang thử đăng nhập Google, chỉ khi Development
             app.UseApiDocumentation();
         }
         else

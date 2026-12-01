@@ -18,4 +18,14 @@
     <data name="Identity.EmailTaken" xml:space="preserve"><value>This email is already registered.</value></data>
     <data name="Common.RouteNotFound" xml:space="preserve"><value>The requested address does not exist.</value></data>
     <data name="Common.BadRequest" xml:space="preserve"><value>The request is not valid.</value></data>
+    <data name="Identity.InvalidCredentials" xml:space="preserve"><value>Wrong email or password.</value></data>
+    <data name="Identity.InvalidRefreshToken" xml:space="preserve"><value>Your session has expired. Please sign in again.</value></data>
+    <data name="Identity.InvalidGoogleToken" xml:space="preserve"><value>Google sign-in failed. Please try again.</value></data>
+    <data name="Identity.EmailNotVerified" xml:space="preserve"><value>Your email address is not verified yet.</value></data>
+    <data name="Identity.AccountBanned" xml:space="preserve"><value>This account has been locked.</value></data>
+    <data name="Identity.GoogleEmailNotVerified" xml:space="preserve"><value>Your Google email is not verified.</value></data>
+    <data name="Identity.EmailRequired" xml:space="preserve"><value>Email is required.</value></data>
+    <data name="Identity.EmailInvalid" xml:space="preserve"><value>Email is not valid.</value></data>
+    <data name="Identity.PasswordRequired" xml:space="preserve"><value>Password is required.</value></data>
+    <data name="Identity.IdTokenRequired" xml:space="preserve"><value>Google token is required.</value></data>
 </root>

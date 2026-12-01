@@ -12,10 +12,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="apis\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <PackageReference Include="Asp.Versioning.Http" Version="8.1.0" />
       <PackageReference Include="Carter" Version="8.1.0" />
     </ItemGroup>
