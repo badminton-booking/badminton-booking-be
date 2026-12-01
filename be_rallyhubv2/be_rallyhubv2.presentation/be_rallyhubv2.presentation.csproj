@@ -7,12 +7,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\be_rallyhubv2.application\be_rallyhubv2.application.csproj" />
+        <ProjectReference Include="..\be_rallyhubv2.application\be_rallyhubv2.application.csproj" />
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="abstractions\" />
-      <Folder Include="apis\" />
+      <PackageReference Include="Asp.Versioning.Http" Version="8.1.0" />
+      <PackageReference Include="Carter" Version="8.1.0" />
     </ItemGroup>
 
 </Project>
