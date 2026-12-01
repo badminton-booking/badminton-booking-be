@@ -27,6 +27,8 @@ public static class ServiceCollectionExtensions
         service.TryAddSingleton(TimeProvider.System);
         service.AddScoped<IPostCommitActionQueue, PostCommitActionQueue>();
         service.AddScoped<IPermissionService, PermissionService>();
+        service.AddScoped<SessionIssuer>();
+
         
         return service;
     }

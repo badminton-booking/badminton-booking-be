@@ -16,4 +16,14 @@ public sealed class PermissionRepository(AppDbContext db): IPermissionRepository
             .Distinct()
             .OrderBy(x => x)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<string>> GetCodeByRoleIdAsync(IReadOnlyCollection<Guid> roleIds, CancellationToken cancellationToken)
+    => await db.Set<RolePermission>()
+        .AsNoTracking()
+        .Where(x => roleIds.Contains(x.RoleId))
+        .Select(x => x.Permission!.Code)
+        .Distinct()
+        .OrderBy(x => x)
+        .ToListAsync(cancellationToken);
+        
 }

@@ -4,7 +4,8 @@ using System.Resources;
 using be_rallyhubv2.contract.abstractions.common;
 using be_rallyhubv2.contract.abstractions.results;
 using be_rallyhubv2.contract.resources;
-using be_rallyhubv2.application.behaviors; 
+using be_rallyhubv2.application.behaviors;
+using be_rallyhubv2.contract.services.identity;
 
 
 namespace be_rallyhubv2.tests.unit.abstractions;
@@ -18,7 +19,9 @@ public class ErrorMessagesTests
             .Where(field => field.FieldType == typeof(Error))
             .Select(field => new object[] { ((Error)field.GetValue(null)!).Code })
             .Append(new object[] { "Common.NotFound" })
-            .Concat(ConstraintErrorMap.Errors.Values.Select(x => new object[] { x.Code }));
+            .Concat(ConstraintErrorMap.Errors.Values.Select(x => new object[] { x.Code }))
+            .Concat(typeof(IdentityErrors).GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Select(field => new object[] { ((Error)field.GetValue(null)!).Code })).DistinctBy(x => (string)x[0]);
     
     [Theory]
     [MemberData(nameof(AllCodes))]

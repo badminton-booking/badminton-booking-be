@@ -10,7 +10,7 @@ public class ConstraintErrorMap
     {
         ["ex_booking_details_court_time_overlap"] = BookingErrors.SlotToken,
         ["ux_bookings_user_campaign_code"] = BookingErrors.CampaignCodeAlreadyUsed,
-        ["ux_users_email"] = IdentityErrors.EmailToken,
+        ["ux_users_email"] = IdentityErrors.EmailTaken,
     };
     
     public static bool TryGet(string constraintName, out Error error)

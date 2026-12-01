@@ -12,7 +12,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="usecases\commands\" />
       <Folder Include="usecases\queries\" />
     </ItemGroup>
 

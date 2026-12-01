@@ -34,6 +34,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IFileStorage, CloudinaryFileStorage>();
         services.AddSingleton<ICacheService, RedisCacheService>();
+        services.AddOptions<GoogleOptions>().BindConfiguration(GoogleOptions.SectionName);
+        services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
         
         return services;
 

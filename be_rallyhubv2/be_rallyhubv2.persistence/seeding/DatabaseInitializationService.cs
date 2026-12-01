@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using be_rallyhubv2.application.abstractions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
@@ -11,15 +13,28 @@ public sealed class DatabaseInitializationService(IServiceProvider services, IHo
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         await using var scope = services.CreateAsyncScope();
-
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        
         if (environment.IsDevelopment())
         {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             await db.Database.MigrateAsync(cancellationToken);
         }
         
-        var seeder = scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>();
-        await seeder.SeedAsync(cancellationToken);
+        await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().SeedAsync(cancellationToken);
+        
+        var configuration = scope.ServiceProvider.GetService<IConfiguration>();
+        var passwordHasher = scope.ServiceProvider.GetService<IPasswordHasher>();
+
+        if (configuration is not null && passwordHasher is not null)
+        {
+            await BootstrapAdminSeeder.EnsureAsync(
+                db,
+                passwordHasher,
+                configuration["BootstrapAdmin:Email"],
+                configuration["BootstrapAdmin:Password"],
+                cancellationToken);
+        }
+        
     }
 
     public Task StopAsync(CancellationToken cancellationToken)
