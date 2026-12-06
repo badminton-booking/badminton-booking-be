@@ -20,9 +20,12 @@ public static class ApiPipeline
         app.UseExceptionHandler();
         app.UseStatusCodePages();
 
+
+        if (app.Configuration.GetValue("Swagger:Enabled", app.Environment.IsDevelopment()))
+            app.UseApiDocumentation();
+            
         if (app.Environment.IsDevelopment())
         {
-            app.UseStaticFiles();//trang thử đăng nhập Google, chỉ khi Development
             app.UseApiDocumentation();
         }
         else
