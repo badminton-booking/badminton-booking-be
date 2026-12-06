@@ -26,7 +26,7 @@ public static class ApiPipeline
             
         if (app.Environment.IsDevelopment())
         {
-            app.UseApiDocumentation();
+            app.UseStaticFiles();
         }
         else
         {
