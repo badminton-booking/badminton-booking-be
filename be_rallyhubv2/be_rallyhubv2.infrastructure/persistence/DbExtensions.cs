@@ -9,3 +9,8 @@ public static class DbContextOptionsBuilderExtensions
             .UseNpgsql(connectionString)
             .UseSnakeCaseNamingConvention();
 }
+
+public static class DbFilters
+{
+    public const string NotDeleted = "is_deleted = false";
+}
