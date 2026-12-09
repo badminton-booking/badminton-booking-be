@@ -9,3 +9,14 @@ public abstract class BaseEntity: IAuditableEntity, ISoftDeletable
     
     public bool IsDeleted { get; set; }
 }
+
+public interface IAuditableEntity
+{
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
+}
+
+public interface ISoftDeletable
+{
+    public bool IsDeleted { get; set; }
+}
