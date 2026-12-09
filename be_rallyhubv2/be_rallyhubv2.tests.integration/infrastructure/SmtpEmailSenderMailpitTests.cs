@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 using be_rallyhubv2.application.common;
-using be_rallyhubv2.infrastructure.mail;
+using be_rallyhubv2.infrastructure.services;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Microsoft.Extensions.Options;

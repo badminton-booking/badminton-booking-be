@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.persistence;
+﻿using be_rallyhubv2.infrastructure.persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Diagnostics.HealthChecks;

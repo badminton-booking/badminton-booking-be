@@ -28,7 +28,6 @@
 
     <ItemGroup>
       <ProjectReference Include="..\be_rallyhubv2.infrastructure\be_rallyhubv2.infrastructure.csproj" />
-      <ProjectReference Include="..\be_rallyhubv2.persistence\be_rallyhubv2.persistence.csproj" />
       <ProjectReference Include="..\be_rallyhubv2.presentation\be_rallyhubv2.presentation.csproj" />
     </ItemGroup>
 

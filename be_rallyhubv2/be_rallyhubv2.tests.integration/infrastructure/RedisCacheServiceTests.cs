@@ -1,5 +1,5 @@
 ﻿using be_rallyhubv2.application.common;
-using be_rallyhubv2.infrastructure.caching;
+using be_rallyhubv2.infrastructure.services;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.Redis;
 

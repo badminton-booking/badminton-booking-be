@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.infrastructure.authentication;
+﻿using be_rallyhubv2.infrastructure.services;
 using be_rallyhubv2.presentation.security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
