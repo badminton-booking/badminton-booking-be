@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # Kích hoạt deploy một commit lên Render rồi chờ tới khi Render báo kết quả.
 # Thoát 0 khi deploy "live", thoát 1 trong mọi trường hợp còn lại.
 #
