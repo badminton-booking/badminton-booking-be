@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace be_rallyhubv2.endpoints;
 
-public sealed class AuthApi: ApiEndpoint, ICarterModule
+public sealed class AuthEndpoints: ApiEndpoint, ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
