@@ -1,5 +1,5 @@
-﻿using be_rallyhubv2.domain.abstractions.repositories;
-using be_rallyhubv2.domain.common;
+﻿using be_rallyhubv2.domain.repositories;
+using be_rallyhubv2.domain.entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace be_rallyhubv2.persistence.repositories;

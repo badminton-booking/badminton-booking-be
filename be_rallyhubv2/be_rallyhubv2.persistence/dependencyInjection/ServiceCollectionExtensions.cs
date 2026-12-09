@@ -1,5 +1,5 @@
 ﻿using System.Reflection;
-using be_rallyhubv2.domain.abstractions.repositories;
+using be_rallyhubv2.domain.repositories;
 using be_rallyhubv2.persistence.interceptors;
 using be_rallyhubv2.persistence.repositories;
 using be_rallyhubv2.persistence.seeding;

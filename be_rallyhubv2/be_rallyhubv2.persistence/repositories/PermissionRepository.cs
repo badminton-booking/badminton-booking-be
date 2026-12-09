@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.domain.abstractions.repositories;
+﻿using be_rallyhubv2.domain.repositories;
 using be_rallyhubv2.domain.entities;
 using be_rallyhubv2.domain.enums;
 using Microsoft.EntityFrameworkCore;

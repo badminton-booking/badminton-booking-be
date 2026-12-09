@@ -1,4 +1,4 @@
-﻿namespace be_rallyhubv2.domain.abstractions.repositories;
+﻿namespace be_rallyhubv2.domain.repositories;
 
 public interface IPermissionRepository
 {

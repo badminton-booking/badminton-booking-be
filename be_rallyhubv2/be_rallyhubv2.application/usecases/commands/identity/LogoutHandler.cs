@@ -2,7 +2,7 @@
 using be_rallyhubv2.contract.abstractions.messages;
 using be_rallyhubv2.contract.abstractions.results;
 using be_rallyhubv2.contract.services.identity;
-using be_rallyhubv2.domain.abstractions.repositories;
+using be_rallyhubv2.domain.repositories;
 
 namespace be_rallyhubv2.application.usecases.commands.identity;
 

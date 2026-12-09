@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using be_rallyhubv2.domain.exceptions;
+using be_rallyhubv2.domain;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 

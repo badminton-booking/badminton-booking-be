@@ -3,7 +3,7 @@ using be_rallyhubv2.contract.abstractions.messages;
 using be_rallyhubv2.contract.abstractions.results;
 using be_rallyhubv2.contract.services.booking;
 using be_rallyhubv2.contract.services.identity;
-using be_rallyhubv2.domain.exceptions;
+using be_rallyhubv2.domain;
 using MediatR;
 
 namespace be_rallyhubv2.application.behaviors;

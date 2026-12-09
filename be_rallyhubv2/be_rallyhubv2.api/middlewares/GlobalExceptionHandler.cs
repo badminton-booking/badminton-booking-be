@@ -1,5 +1,5 @@
 ﻿using be_rallyhubv2.contract.abstractions.common;
-using be_rallyhubv2.domain.exceptions;
+using be_rallyhubv2.domain;
 using be_rallyhubv2.presentation.abstractions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;

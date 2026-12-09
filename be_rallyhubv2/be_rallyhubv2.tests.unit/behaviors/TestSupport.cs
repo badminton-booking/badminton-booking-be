@@ -2,7 +2,7 @@
 using System.Text.Json;
 using be_rallyhubv2.application.abstractions;
 using be_rallyhubv2.contract.abstractions.messages;
-using be_rallyhubv2.domain.abstractions.repositories;
+using be_rallyhubv2.domain.repositories;
 using Microsoft.Extensions.Logging;
 
 namespace be_rallyhubv2.tests.unit.behaviors;

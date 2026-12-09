@@ -1,5 +1,4 @@
-﻿using be_rallyhubv2.domain.common;
-using be_rallyhubv2.domain.entities;
+﻿using be_rallyhubv2.domain.entities;
 using be_rallyhubv2.persistence.configurations;
 using Microsoft.EntityFrameworkCore;
 

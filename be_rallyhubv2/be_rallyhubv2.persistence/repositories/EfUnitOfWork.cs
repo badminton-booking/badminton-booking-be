@@ -1,5 +1,5 @@
-﻿using be_rallyhubv2.domain.abstractions.repositories;
-using be_rallyhubv2.domain.exceptions;
+﻿using be_rallyhubv2.domain.repositories;
+using be_rallyhubv2.domain;
 using be_rallyhubv2.persistence.errors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;

@@ -1,4 +1,4 @@
-﻿namespace be_rallyhubv2.domain.exceptions;
+﻿namespace be_rallyhubv2.domain;
 
 public sealed class ConstraintViolationException(ConstraintViolationKind kind,
     string constraintName, Exception? inner = null)

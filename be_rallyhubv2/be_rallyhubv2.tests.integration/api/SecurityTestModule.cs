@@ -1,5 +1,5 @@
 ﻿using be_rallyhubv2.application.abstractions;
-using be_rallyhubv2.domain.constants;
+using be_rallyhubv2.domain;
 using be_rallyhubv2.presentation.security;
 using Carter;
 using Microsoft.AspNetCore.Builder;

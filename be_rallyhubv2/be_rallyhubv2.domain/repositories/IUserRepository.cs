@@ -1,7 +1,7 @@
 ﻿using be_rallyhubv2.domain.entities;
 using be_rallyhubv2.domain.enums;
 
-namespace be_rallyhubv2.domain.abstractions.repositories;
+namespace be_rallyhubv2.domain.repositories;
 
 public interface IUserRepository: IRepositoryBase<User>
 {

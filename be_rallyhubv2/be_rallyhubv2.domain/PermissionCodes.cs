@@ -1,4 +1,4 @@
-﻿namespace be_rallyhubv2.domain.constants;
+﻿namespace be_rallyhubv2.domain;
 
 public static class PermissionCodes
 {

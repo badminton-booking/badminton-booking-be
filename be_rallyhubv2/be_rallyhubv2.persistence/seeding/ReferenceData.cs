@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.domain.constants;
+﻿using be_rallyhubv2.domain;
 using be_rallyhubv2.domain.enums;
 
 namespace be_rallyhubv2.persistence.seeding;

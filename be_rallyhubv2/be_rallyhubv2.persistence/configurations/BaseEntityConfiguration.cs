@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.domain.common;
+﻿using be_rallyhubv2.domain.entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

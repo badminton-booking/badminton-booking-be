@@ -1,4 +1,4 @@
-﻿namespace be_rallyhubv2.domain.exceptions;
+﻿namespace be_rallyhubv2.domain;
 
 public enum ConstraintViolationKind
 {

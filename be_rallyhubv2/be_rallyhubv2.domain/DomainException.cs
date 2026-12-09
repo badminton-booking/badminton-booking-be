@@ -1,4 +1,4 @@
-﻿namespace be_rallyhubv2.domain.exceptions;
+﻿namespace be_rallyhubv2.domain;
 
 public class DomainException(string code, string? message = null) : Exception(message ?? code)
 {

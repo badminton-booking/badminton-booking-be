@@ -1,6 +1,6 @@
 ﻿using be_rallyhubv2.application.abstractions;
 using be_rallyhubv2.contract.services.identity;
-using be_rallyhubv2.domain.abstractions.repositories;
+using be_rallyhubv2.domain.repositories;
 using be_rallyhubv2.domain.entities;
 
 namespace be_rallyhubv2.application.services;

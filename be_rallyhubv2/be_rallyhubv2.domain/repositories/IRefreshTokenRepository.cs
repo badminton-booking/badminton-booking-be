@@ -1,6 +1,6 @@
 ﻿using be_rallyhubv2.domain.entities;
 
-namespace be_rallyhubv2.domain.abstractions.repositories;
+namespace be_rallyhubv2.domain.repositories;
 
 public interface IRefreshTokenRepository: IRepositoryBase<RefreshToken>
 {
