@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace be_rallyhubv2.startup;
+namespace be_rallyhubv2.setup;
 
 public sealed class PostgresHealthCheck(AppDbContext db): IHealthCheck
 {

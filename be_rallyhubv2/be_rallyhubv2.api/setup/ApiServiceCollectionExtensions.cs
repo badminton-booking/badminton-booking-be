@@ -1,12 +1,10 @@
 ﻿using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using be_rallyhubv2.middlewares;
-using be_rallyhubv2.startup;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
 
-namespace be_rallyhubv2.dependencyInjection.openapi;
+namespace be_rallyhubv2.setup;
 
 public static class ApiServiceCollectionExtensions
 {

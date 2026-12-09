@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
-namespace be_rallyhubv2.presentation.abstractions;
+namespace be_rallyhubv2.setup;
 //nơi định dạng lỗi của tất cả các lỗi
 
 public sealed record FieldError(string Field, string Code, string Message);

@@ -4,7 +4,7 @@ using be_rallyhubv2.application.features.identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 
-namespace be_rallyhubv2.presentation.security;
+namespace be_rallyhubv2.setup;
 
 public sealed record PermissionRequirement(string Permission): IAuthorizationRequirement;
 

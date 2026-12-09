@@ -1,6 +1,6 @@
 ﻿using Serilog.Context;
 
-namespace be_rallyhubv2.middlewares;
+namespace be_rallyhubv2.setup;
 
 public sealed class CorrelationIdMiddleware(RequestDelegate next)
 {  

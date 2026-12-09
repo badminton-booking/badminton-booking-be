@@ -1,14 +1,13 @@
 ﻿using be_rallyhubv2.application.common;
 using be_rallyhubv2.application.features.identity;
-using be_rallyhubv2.presentation.abstractions;
-using be_rallyhubv2.presentation.security;
+using be_rallyhubv2.setup;
 using Carter;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 
-namespace be_rallyhubv2.presentation.apis;
+namespace be_rallyhubv2.endpoints;
 
 public sealed class AuthApi: ApiEndpoint, ICarterModule
 {

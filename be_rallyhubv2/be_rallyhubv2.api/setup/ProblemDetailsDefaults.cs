@@ -1,7 +1,6 @@
 ﻿using be_rallyhubv2.application.common;
-using be_rallyhubv2.presentation.abstractions;
 
-namespace be_rallyhubv2.startup;
+namespace be_rallyhubv2.setup;
 
 public static class ProblemDetailsDefaults
 {

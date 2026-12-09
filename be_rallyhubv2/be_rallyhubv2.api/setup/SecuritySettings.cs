@@ -1,4 +1,4 @@
-﻿namespace be_rallyhubv2.dependencyInjection.options;
+﻿namespace be_rallyhubv2.setup;
 
 public sealed class CorsSettings
 {

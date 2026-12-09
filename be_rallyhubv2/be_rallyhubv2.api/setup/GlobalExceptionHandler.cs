@@ -1,11 +1,10 @@
 ﻿using be_rallyhubv2.application.common;
 using be_rallyhubv2.domain;
-using be_rallyhubv2.presentation.abstractions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace be_rallyhubv2.middlewares;
+namespace be_rallyhubv2.setup;
 //lỗi nghiệp vụ là result rồi nên sẽ không đi qua bên này nữa
 public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger,
     IHostEnvironment environment): IExceptionHandler

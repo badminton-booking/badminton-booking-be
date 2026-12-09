@@ -1,6 +1,6 @@
 ﻿using Asp.Versioning;
 
-namespace be_rallyhubv2.dependencyInjection.openapi;
+namespace be_rallyhubv2.setup;
 
 public static class SwaggerSetup
 {

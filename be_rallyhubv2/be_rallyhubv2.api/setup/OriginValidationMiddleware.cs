@@ -1,10 +1,7 @@
 ﻿using be_rallyhubv2.application.common;
-using be_rallyhubv2.dependencyInjection.options;
-using be_rallyhubv2.presentation.abstractions;
-using be_rallyhubv2.presentation.security;
 using Microsoft.Extensions.Options;
 
-namespace be_rallyhubv2.middlewares;
+namespace be_rallyhubv2.setup;
 
 public sealed class OriginValidationMiddleware(RequestDelegate next, IOptions<CorsSettings> cors)
 {

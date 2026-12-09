@@ -1,9 +1,10 @@
 ﻿using be_rallyhubv2.application.common;
+using be_rallyhubv2.setup;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 
-namespace be_rallyhubv2.presentation.abstractions;
+namespace be_rallyhubv2.endpoints;
 
 public abstract class ApiEndpoint
 {

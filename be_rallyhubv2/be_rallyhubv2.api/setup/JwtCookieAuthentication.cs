@@ -1,9 +1,8 @@
 ﻿using be_rallyhubv2.infrastructure.services;
-using be_rallyhubv2.presentation.security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 
-namespace be_rallyhubv2.security;
+namespace be_rallyhubv2.setup;
 
 public static class JwtCookieAuthentication
 {

@@ -1,9 +1,7 @@
 
 using be_rallyhubv2.application;
-using be_rallyhubv2.dependencyInjection.extensions;
-using be_rallyhubv2.dependencyInjection.openapi;
+using be_rallyhubv2.setup;
 using be_rallyhubv2.infrastructure;
-using be_rallyhubv2.startup;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);

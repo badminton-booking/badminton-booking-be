@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace be_rallyhubv2.presentation.security;
+namespace be_rallyhubv2.setup;
 
 public static class AuthCookieNames
 {

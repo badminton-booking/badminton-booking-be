@@ -1,16 +1,12 @@
 ﻿using System.Threading.RateLimiting;
 using be_rallyhubv2.application.common;
-using be_rallyhubv2.dependencyInjection.openapi;
-using be_rallyhubv2.dependencyInjection.options;
-using be_rallyhubv2.presentation.security;
-using be_rallyhubv2.security;
 using Carter;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 
-namespace be_rallyhubv2.dependencyInjection.extensions;
+namespace be_rallyhubv2.setup;
 
 public static class ApiSecurityExtensions
 {

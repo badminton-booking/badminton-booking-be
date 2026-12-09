@@ -1,10 +1,8 @@
-﻿using be_rallyhubv2.dependencyInjection.openapi;
-using be_rallyhubv2.middlewares;
-using Carter;
+﻿using Carter;
 using Microsoft.OpenApi.Models;
 using Serilog;
 
-namespace be_rallyhubv2.startup;
+namespace be_rallyhubv2.setup;
 
 public static class ApiPipeline
 {
