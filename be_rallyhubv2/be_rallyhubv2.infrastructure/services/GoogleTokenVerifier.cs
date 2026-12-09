@@ -33,3 +33,10 @@ public class GoogleTokenVerifier(IOptions<GoogleOptions> options, ILogger<Google
         }
     }
 }
+
+public sealed class GoogleOptions
+{
+    public const string SectionName = "Google";
+
+    public string ClientId { get; init; } = string.Empty;
+}

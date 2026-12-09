@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
 using be_rallyhubv2.application.common;
 using Microsoft.Extensions.Options;
 
@@ -43,4 +44,15 @@ public sealed class Pbkdf2PasswordHasher(IOptions<PasswordHashingOptions> option
     
     private byte[] Derive(string password, byte[] salt, int iterations, int length)
     => Rfc2898DeriveBytes.Pbkdf2(password + _options.Pepper, salt, iterations, HashAlgorithmName.SHA256, length);
+}
+
+public sealed class PasswordHashingOptions
+{
+    public const string SectionName = "PasswordHashing";
+
+    [Required, MinLength(16)]
+    public string Pepper { get; init; } = string.Empty;
+
+    [Range(10_000, 5_000_000)]
+    public int Iterations { get; init; } = 600_000;
 }

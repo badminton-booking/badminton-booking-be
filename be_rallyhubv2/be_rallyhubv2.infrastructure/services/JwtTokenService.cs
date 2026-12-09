@@ -1,4 +1,5 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+﻿using System.ComponentModel.DataAnnotations;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -49,4 +50,41 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider t
 
     public string HashToken(string token)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
+}
+
+public sealed class JwtOptions
+{
+    public const string SectionName = "Jwt";
+
+    [Required]
+    public string Issuer { get; init; } = string.Empty;//ai phát hành
+
+    [Required]
+    public string Audience { get; init; } = string.Empty;//dành cho ai
+
+    [Required, MinLength(32)]
+    public string SigningKey { get; init; } = string.Empty;
+
+    [Range(1, 1440)]
+    public int AccessTokenMinutes { get; init; } = 15;
+
+    [Range(1, 365)]
+    public int RefreshTokenDays { get; init; } = 14;
+}
+
+public static class JwtValidation
+{
+    public static TokenValidationParameters CreateParameters(JwtOptions options) => new()
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.SigningKey)),
+        ValidateIssuer = true,
+        ValidIssuer = options.Issuer,
+        ValidateAudience = true,
+        ValidAudience = options.Audience,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero,
+        NameClaimType = ClaimTypes.NameIdentifier,
+        RoleClaimType = ClaimTypes.Role,
+    };
 }
