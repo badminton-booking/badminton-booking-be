@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.application.abstractions;
+﻿using be_rallyhubv2.application.common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

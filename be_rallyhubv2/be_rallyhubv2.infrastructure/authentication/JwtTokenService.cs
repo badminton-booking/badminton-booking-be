@@ -2,7 +2,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using be_rallyhubv2.application.abstractions;
+using be_rallyhubv2.application.common;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 

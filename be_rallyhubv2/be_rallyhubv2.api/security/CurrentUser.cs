@@ -1,5 +1,5 @@
 ﻿using System.Security.Claims;
-using be_rallyhubv2.application.abstractions;
+using be_rallyhubv2.application.common;
 
 namespace be_rallyhubv2.security;
 

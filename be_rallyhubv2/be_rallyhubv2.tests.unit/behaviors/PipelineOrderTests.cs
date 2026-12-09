@@ -1,7 +1,5 @@
-﻿using be_rallyhubv2.application.abstractions;
-using be_rallyhubv2.application.behaviors;
-using be_rallyhubv2.application.dependencyInjection;
-using be_rallyhubv2.contract.abstractions.results;
+﻿using be_rallyhubv2.application.common;
+using be_rallyhubv2.application;
 using be_rallyhubv2.domain.repositories;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;

@@ -1,5 +1,6 @@
-﻿using be_rallyhubv2.application.abstractions;
+﻿using be_rallyhubv2.application.common;
 using be_rallyhubv2.domain.repositories;
+using be_rallyhubv2.application.features.identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 

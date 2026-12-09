@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.application.abstractions;
+﻿using be_rallyhubv2.application.common;
 using Google.Apis.Auth;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

@@ -1,5 +1,5 @@
-﻿using be_rallyhubv2.contract.abstractions.results;
-using be_rallyhubv2.contract.services.identity;
+﻿using be_rallyhubv2.application.common;
+using be_rallyhubv2.application.features.identity;
 using be_rallyhubv2.presentation.abstractions;
 using be_rallyhubv2.presentation.security;
 using Carter;

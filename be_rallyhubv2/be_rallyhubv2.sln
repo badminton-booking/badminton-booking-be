@@ -11,8 +11,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "be_rallyhubv2.persistence",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "be_rallyhubv2.application", "be_rallyhubv2.application\be_rallyhubv2.application.csproj", "{BE484A19-0B73-4FC5-AD0E-1CC9CD9BA54A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "be_rallyhubv2.contract", "be_rallyhubv2.contract\be_rallyhubv2.contract.csproj", "{6222D25C-6BF0-4A70-9831-1ACC8910BE6E}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "be_rallyhubv2.domain", "be_rallyhubv2.domain\be_rallyhubv2.domain.csproj", "{6A8563CD-96EB-441F-944D-2CBA606BDC81}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "be_rallyhubv2.tests.unit", "be_rallyhubv2.tests.unit\be_rallyhubv2.tests.unit.csproj", "{6E0C16A7-2558-425A-ABBA-C1BF04960018}"
@@ -45,10 +43,6 @@ Global
 		{BE484A19-0B73-4FC5-AD0E-1CC9CD9BA54A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BE484A19-0B73-4FC5-AD0E-1CC9CD9BA54A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BE484A19-0B73-4FC5-AD0E-1CC9CD9BA54A}.Release|Any CPU.Build.0 = Release|Any CPU
-		{6222D25C-6BF0-4A70-9831-1ACC8910BE6E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{6222D25C-6BF0-4A70-9831-1ACC8910BE6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{6222D25C-6BF0-4A70-9831-1ACC8910BE6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{6222D25C-6BF0-4A70-9831-1ACC8910BE6E}.Release|Any CPU.Build.0 = Release|Any CPU
 		{6A8563CD-96EB-441F-944D-2CBA606BDC81}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{6A8563CD-96EB-441F-944D-2CBA606BDC81}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6A8563CD-96EB-441F-944D-2CBA606BDC81}.Release|Any CPU.ActiveCfg = Release|Any CPU

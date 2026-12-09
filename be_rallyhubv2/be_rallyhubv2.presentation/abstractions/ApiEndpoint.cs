@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.contract.abstractions.results;
+﻿using be_rallyhubv2.application.common;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;

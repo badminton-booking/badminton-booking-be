@@ -1,5 +1,5 @@
 
-using be_rallyhubv2.application.dependencyInjection;
+using be_rallyhubv2.application;
 using be_rallyhubv2.dependencyInjection.extensions;
 using be_rallyhubv2.dependencyInjection.openapi;
 using be_rallyhubv2.infrastructure.dependencyInjection;

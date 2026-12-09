@@ -23,7 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\be_rallyhubv2.contract\be_rallyhubv2.contract.csproj" />
     <ProjectReference Include="..\be_rallyhubv2.domain\be_rallyhubv2.domain.csproj" />
     <ProjectReference Include="..\be_rallyhubv2.application\be_rallyhubv2.application.csproj" />
     <ProjectReference Include="..\be_rallyhubv2.infrastructure\be_rallyhubv2.infrastructure.csproj" />

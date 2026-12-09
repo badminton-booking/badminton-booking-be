@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.contract.abstractions.common;
+﻿using be_rallyhubv2.application.common;
 using be_rallyhubv2.dependencyInjection.options;
 using be_rallyhubv2.presentation.abstractions;
 using be_rallyhubv2.presentation.security;

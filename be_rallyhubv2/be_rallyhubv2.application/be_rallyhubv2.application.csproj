@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
@@ -7,19 +7,21 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\be_rallyhubv2.contract\be_rallyhubv2.contract.csproj" />
       <ProjectReference Include="..\be_rallyhubv2.domain\be_rallyhubv2.domain.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="usecases\queries\" />
     </ItemGroup>
 
     <ItemGroup>
       <PackageReference Include="FluentValidation" Version="12.1.1" />
       <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
+      <PackageReference Include="MediatR" Version="12.4.0" />
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
       <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Update="common\ErrorMessages.vi.resx">
+        <DependentUpon>ErrorMessages.cs</DependentUpon>
+      </EmbeddedResource>
     </ItemGroup>
 
 </Project>

@@ -1,5 +1,5 @@
 ﻿using System.Threading.RateLimiting;
-using be_rallyhubv2.application.abstractions;
+using be_rallyhubv2.application.common;
 using be_rallyhubv2.dependencyInjection.openapi;
 using be_rallyhubv2.dependencyInjection.options;
 using be_rallyhubv2.presentation.security;

@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.application.abstractions;
+﻿using be_rallyhubv2.application.common;
 using Microsoft.Extensions.Caching.Distributed;
 using Newtonsoft.Json;
 using JsonSerializer = System.Text.Json.JsonSerializer;

@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.application.abstractions;
+﻿using be_rallyhubv2.application.common;
 using be_rallyhubv2.domain;
 using be_rallyhubv2.presentation.security;
 using Carter;

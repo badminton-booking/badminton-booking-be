@@ -1,6 +1,4 @@
-﻿using be_rallyhubv2.contract.abstractions.common;
-using be_rallyhubv2.contract.abstractions.results;
-using be_rallyhubv2.contract.resources;
+﻿using be_rallyhubv2.application.common;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

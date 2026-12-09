@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.application.abstractions;
+﻿using be_rallyhubv2.application.common;
 using be_rallyhubv2.infrastructure.mail;
 using Microsoft.Extensions.Options;
 using MimeKit;

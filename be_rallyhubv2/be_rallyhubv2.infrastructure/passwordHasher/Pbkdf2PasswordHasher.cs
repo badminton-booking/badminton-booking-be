@@ -1,5 +1,5 @@
 ﻿using System.Security.Cryptography;
-using be_rallyhubv2.application.abstractions;
+using be_rallyhubv2.application.common;
 using Microsoft.Extensions.Options;
 
 namespace be_rallyhubv2.infrastructure.passwordHasher;

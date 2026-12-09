@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.application.abstractions;
+﻿using be_rallyhubv2.application.common;
 using be_rallyhubv2.infrastructure.authentication;
 using be_rallyhubv2.infrastructure.caching;
 using be_rallyhubv2.infrastructure.files;
