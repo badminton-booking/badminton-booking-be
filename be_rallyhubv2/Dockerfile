@@ -3,12 +3,9 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 # chép riêng các file .csproj trước: chỉ khi package đổi thì bước restore mới chạy lại(tận dụng cache)
-COPY be_rallyhubv2.contract/be_rallyhubv2.contract.csproj be_rallyhubv2.contract/
 COPY be_rallyhubv2.domain/be_rallyhubv2.domain.csproj be_rallyhubv2.domain/
 COPY be_rallyhubv2.application/be_rallyhubv2.application.csproj be_rallyhubv2.application/
 COPY be_rallyhubv2.infrastructure/be_rallyhubv2.infrastructure.csproj be_rallyhubv2.infrastructure/
-COPY be_rallyhubv2.persistence/be_rallyhubv2.persistence.csproj be_rallyhubv2.persistence/
-COPY be_rallyhubv2.presentation/be_rallyhubv2.presentation.csproj be_rallyhubv2.presentation/
 COPY be_rallyhubv2.api/be_rallyhubv2.api.csproj be_rallyhubv2.api/
 RUN dotnet restore be_rallyhubv2.api/be_rallyhubv2.api.csproj
 
