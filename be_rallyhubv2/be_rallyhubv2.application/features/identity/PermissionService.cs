@@ -3,6 +3,12 @@ using be_rallyhubv2.domain.repositories;
 
 namespace be_rallyhubv2.application.features.identity;
 
+public interface IPermissionService
+{
+    Task<IReadOnlyList<string>> GetPermissionsAsync(Guid userId, CancellationToken cancellationToken);
+    Task<bool> HasPermissionAsync(Guid userId, string permissionCode, CancellationToken cancellationToken);
+}
+
 public sealed class PermissionService(IPermissionRepository repository, ICacheService cache): IPermissionService
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(1);

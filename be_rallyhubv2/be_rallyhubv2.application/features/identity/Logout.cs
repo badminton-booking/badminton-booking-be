@@ -3,9 +3,11 @@ using be_rallyhubv2.domain.repositories;
 
 namespace be_rallyhubv2.application.features.identity;
 
-public sealed class LogoutHandler(IRefreshTokenRepository refreshTokens, ITokenService tokenService, TimeProvider timeProvider): ICommandHandler<Command.Logout>
+public sealed record LogoutCommand(string? RefreshToken): ICommand, ISensitiveRequest;
+
+public sealed class LogoutHandler(IRefreshTokenRepository refreshTokens, ITokenService tokenService, TimeProvider timeProvider): ICommandHandler<LogoutCommand>
 {
-    public async Task<Result> Handle(Command.Logout request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(LogoutCommand request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(request.RefreshToken))
             return Result.Success();

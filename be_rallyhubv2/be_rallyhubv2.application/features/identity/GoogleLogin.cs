@@ -1,35 +1,46 @@
 ﻿using be_rallyhubv2.application.common;
-using be_rallyhubv2.domain.repositories;
 using be_rallyhubv2.domain.entities;
 using be_rallyhubv2.domain.enums;
+using be_rallyhubv2.domain.repositories;
+using FluentValidation;
 
 namespace be_rallyhubv2.application.features.identity;
+
+public sealed record GoogleLoginCommand(string IdToken): ICommand<SessionResponse>, ISensitiveRequest;
+
+public sealed class GoogleLoginValidator : AbstractValidator<GoogleLoginCommand>
+{
+    public GoogleLoginValidator()
+    {
+        RuleFor(x => x.IdToken).NotEmpty().WithErrorCode(IdentityErrors.IdTokenRequired.Code);
+    }
+}
 
 public sealed class GoogleLoginHandler(
     IGoogleTokenVerifier verifier,
     IUserRepository users,
     IRoleRepository roles,
     SessionIssuer sessionIssuer,
-    TimeProvider timeProvider): ICommandHandler<Command.GoogleLogin, Response.Session>
+    TimeProvider timeProvider): ICommandHandler<GoogleLoginCommand, SessionResponse>
 {
-    public async Task<Result<Response.Session>> Handle(Command.GoogleLogin request, CancellationToken cancellationToken)
+    public async Task<Result<SessionResponse>> Handle(GoogleLoginCommand request, CancellationToken cancellationToken)
     {
         var google = await verifier.VerifyAsync(request.IdToken, cancellationToken);
         if(google is null)
-            return Result<Response.Session>.Failure(IdentityErrors.InvalidGoogleToken);
+            return Result<SessionResponse>.Failure(IdentityErrors.InvalidGoogleToken);
         
         if(!google.EmailVerified)
-            return Result<Response.Session>.Failure(IdentityErrors.GoogleEmailNotVerified);
+            return Result<SessionResponse>.Failure(IdentityErrors.GoogleEmailNotVerified);
 
         var user = await users.GetByExternalLoginAsync(ExternalLoginProvider.Google, google.Subject, cancellationToken) 
             ?? await LinkOrRegisterAsync(google, cancellationToken);
         
         if(user.Status == UserStatus.Banned)
-            return Result<Response.Session>.Failure(IdentityErrors.AccountBanned);
+            return Result<SessionResponse>.Failure(IdentityErrors.AccountBanned);
         
         var (session, _) = await sessionIssuer.IssueAsync(user, Guid.NewGuid(), cancellationToken);
         
-        return Result<Response.Session>.Success(session);
+        return Result<SessionResponse>.Success(session);
     }
 
     private async Task<User> LinkOrRegisterAsync(GoogleIdentity google, CancellationToken cancellationToken)

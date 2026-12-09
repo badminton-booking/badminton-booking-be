@@ -6,7 +6,7 @@ namespace be_rallyhubv2.application.features.identity;
 //cấp một phên đăng nhập: access token + refresh token mới
 public sealed class SessionIssuer(ITokenService tokenService, IRefreshTokenRepository refreshTokens, IPermissionRepository permissions, TimeProvider timeProvider)
 {
-    public async Task<(Response.Session Session, RefreshToken Token)> IssueAsync(
+    public async Task<(SessionResponse Session, RefreshToken Token)> IssueAsync(
         User user, Guid familyId, CancellationToken cancellationToken)
     {
         var roles = user.UserRoles.Select(x => x.Role!.RoleKey.ToString().ToUpperInvariant()).ToArray();
@@ -25,7 +25,7 @@ public sealed class SessionIssuer(ITokenService tokenService, IRefreshTokenRepos
         var userInfo = UserInfoMapper.ToUserInfo(user,
             roles,await permissions.GetCodeByRoleIdAsync(roleIds, cancellationToken));
 
-        var session = new Response.Session(userInfo, new Response.Tokens(
+        var session = new SessionResponse(userInfo, new TokensResponse(
             tokenService.CreateAccessToken(user.Id, roles),
             tokenService.AccessTokenLifetime,
             refreshValue,

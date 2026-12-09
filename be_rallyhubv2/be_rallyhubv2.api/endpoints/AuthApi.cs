@@ -18,17 +18,17 @@ public sealed class AuthApi: ApiEndpoint, ICarterModule
 
         group.MapPost("login", Login)
             .RequireRateLimiting(RateLimitPolicies.Auth)
-            .Produces<Response.UserInfo>()
+            .Produces<UserInfoResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         group.MapPost("google", GoogleLogin)
             .RequireRateLimiting(RateLimitPolicies.Auth)
-            .Produces<Response.UserInfo>()
+            .Produces<UserInfoResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
         
         group.MapPost("refresh", Refresh)
-            .Produces<Response.UserInfo>()
+            .Produces<UserInfoResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
         
         group.MapPost("logout", Logout)
@@ -36,23 +36,23 @@ public sealed class AuthApi: ApiEndpoint, ICarterModule
 
         group.MapGet("me", Me)
             .RequireAuthorization()
-            .Produces<Response.UserInfo>()
+            .Produces<UserInfoResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
     }
 
-    private static async Task<IResult> Login(Request.LoginRequest body, ISender sender,
+    private static async Task<IResult> Login(LoginRequest body, ISender sender,
         AuthCookieService cookies, HttpContext context, CancellationToken cancellationToken)
     {
-        var result = await sender.Send(new Command.Login(body.Email, body.Password), cancellationToken);
+        var result = await sender.Send(new LoginCommand(body.Email, body.Password), cancellationToken);
 
         return SignIn(context, cookies, result);
     }
 
-    private static async Task<IResult> GoogleLogin(Request.GoogleLoginRequest  body, ISender sender, AuthCookieService cookies,
+    private static async Task<IResult> GoogleLogin(GoogleLoginRequest  body, ISender sender, AuthCookieService cookies,
         HttpContext context, CancellationToken cancellationToken)
     {
-        var result = await sender.Send(new Command.GoogleLogin(body.IdToken), cancellationToken);
+        var result = await sender.Send(new GoogleLoginCommand(body.IdToken), cancellationToken);
         
         return SignIn(context, cookies, result);
     }
@@ -64,10 +64,10 @@ public sealed class AuthApi: ApiEndpoint, ICarterModule
 
         if (!string.IsNullOrEmpty(refreshToken))
         {
-            var result = await sender.Send(new Command.RefreshSession(refreshToken), cancellationToken);
+            var result = await sender.Send(new RefreshSessionCommand(refreshToken), cancellationToken);
 
             if (result.IsSuccess && result.Value.Session is { } session)
-                return SignIn(context, cookies, Result<Response.Session>.Success(session));
+                return SignIn(context, cookies, Result<SessionResponse>.Success(session));
         }
         //Mọi trường hợp refresh thất bại: xóa cookie, bắt đăng nhập lại
         cookies.ClearAuthCookies(context.Response);
@@ -78,7 +78,7 @@ public sealed class AuthApi: ApiEndpoint, ICarterModule
         CancellationToken cancellationToken)
     {
         var refreshToken = context.Request.Cookies[AuthCookieNames.RefreshToken];
-        var result = await sender.Send(new Command.Logout(refreshToken), cancellationToken);
+        var result = await sender.Send(new LogoutCommand(refreshToken), cancellationToken);
         
         cookies.ClearAuthCookies(context.Response);
 
@@ -86,9 +86,9 @@ public sealed class AuthApi: ApiEndpoint, ICarterModule
     }
     
     private static async Task<IResult> Me(ISender sender, HttpContext context, CancellationToken cancellationToken)
-        => ToResponse(context, await sender.Send(new Query.GetMe(), cancellationToken ));
+        => ToResponse(context, await sender.Send(new GetMeQuery(), cancellationToken ));
     
-    private static IResult SignIn(HttpContext context, AuthCookieService cookies, Result<Response.Session> result)
+    private static IResult SignIn(HttpContext context, AuthCookieService cookies, Result<SessionResponse> result)
     {
         if (result.IsFailure)
             return ToProblem(context, result);

@@ -4,7 +4,7 @@ namespace be_rallyhubv2.application.features.identity;
 
 public static class UserInfoMapper
 {
-    public static Response.UserInfo ToUserInfo(User user, IReadOnlyList<string> roles, IReadOnlyList<string> permission)
+    public static UserInfoResponse ToUserInfo(User user, IReadOnlyList<string> roles, IReadOnlyList<string> permission)
         => new(
             user.Id,
             user.Email,
