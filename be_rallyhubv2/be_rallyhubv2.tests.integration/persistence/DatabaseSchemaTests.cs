@@ -1,5 +1,5 @@
-﻿using be_rallyhubv2.application.behaviors;
-using be_rallyhubv2.persistence;
+﻿using be_rallyhubv2.application.common;
+using be_rallyhubv2.infrastructure.persistence;
 using be_rallyhubv2.tests.integration.support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

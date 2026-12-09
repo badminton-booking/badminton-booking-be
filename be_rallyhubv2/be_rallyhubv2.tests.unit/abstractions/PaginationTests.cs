@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.contract.abstractions.pagination;
+﻿using be_rallyhubv2.application.common;
 
 namespace be_rallyhubv2.tests.unit.abstractions;
 

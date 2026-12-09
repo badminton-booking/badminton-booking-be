@@ -1,7 +1,7 @@
-﻿using be_rallyhubv2.application.abstractions;
+﻿using be_rallyhubv2.application.common;
 using be_rallyhubv2.domain.entities;
 using be_rallyhubv2.domain.enums;
-using be_rallyhubv2.persistence;
+using be_rallyhubv2.infrastructure.persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;

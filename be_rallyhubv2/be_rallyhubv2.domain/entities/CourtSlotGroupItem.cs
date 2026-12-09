@@ -1,4 +1,3 @@
-using be_rallyhubv2.domain.common;
 
 namespace be_rallyhubv2.domain.entities;
 

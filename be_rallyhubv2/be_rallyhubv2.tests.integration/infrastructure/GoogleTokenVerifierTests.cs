@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.infrastructure.authentication;
+﻿using be_rallyhubv2.infrastructure.services;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 

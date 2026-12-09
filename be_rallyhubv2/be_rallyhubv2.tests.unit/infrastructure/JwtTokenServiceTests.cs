@@ -1,6 +1,6 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using be_rallyhubv2.infrastructure.authentication;
+using be_rallyhubv2.infrastructure.services;
 using Microsoft.IdentityModel.Tokens;
 
 namespace be_rallyhubv2.tests.unit.infrastructure;

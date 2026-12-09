@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.application.services;
+﻿using be_rallyhubv2.application.common;
 
 namespace be_rallyhubv2.tests.unit.behaviors;
 

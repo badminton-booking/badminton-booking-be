@@ -18,7 +18,7 @@ permissions:
 
 env:
   SOLUTION: be_rallyhubv2/be_rallyhubv2.sln
-  PERSISTENCE: be_rallyhubv2/be_rallyhubv2.persistence
+  PERSISTENCE: be_rallyhubv2/be_rallyhubv2.infrastructure
   API: be_rallyhubv2/be_rallyhubv2.api
   DOTNET_NOLOGO: true #tắt logo khỏi log nhiều
   DOTNET_CLI_TELEMETRY_OPTOUT: true #tắt việc gửi số liệu về microsoft

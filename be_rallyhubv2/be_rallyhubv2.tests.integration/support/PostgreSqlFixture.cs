@@ -1,5 +1,5 @@
-﻿using be_rallyhubv2.persistence;
-using be_rallyhubv2.persistence.dependencyInjection;
+﻿using be_rallyhubv2.infrastructure.persistence;
+using be_rallyhubv2.infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;

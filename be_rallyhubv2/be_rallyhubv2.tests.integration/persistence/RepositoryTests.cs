@@ -1,9 +1,9 @@
-﻿using be_rallyhubv2.domain.abstractions.repositories;
+﻿using be_rallyhubv2.domain.repositories;
 using be_rallyhubv2.domain.entities;
 using be_rallyhubv2.domain.enums;
-using be_rallyhubv2.persistence;
-using be_rallyhubv2.persistence.dependencyInjection;
-using be_rallyhubv2.persistence.repositories;
+using be_rallyhubv2.infrastructure.persistence;
+using be_rallyhubv2.infrastructure;
+using be_rallyhubv2.infrastructure.persistence.repositories;
 using be_rallyhubv2.tests.integration.support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

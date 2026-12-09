@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.infrastructure.passwordHasher;
+﻿using be_rallyhubv2.infrastructure.services;
 using Microsoft.Extensions.Options;
 
 namespace be_rallyhubv2.tests.unit.infrastructure;
