@@ -1,11 +1,11 @@
 name: CI
 
 on:
-  push:
-    branches: [main, develop, "feature/**", "bugfix/**", "hotfix/**", "release/**"]
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
+    #cho phép workflow khác gọi ci.yml như một hàm
+  workflow_call:
 
 # Mỗi nhánh chỉ chạy 1 lượt: push mới thì hủy lượt cũ đang chạy
 concurrency:
@@ -18,10 +18,10 @@ permissions:
 
 env:
   SOLUTION: be_rallyhubv2/be_rallyhubv2.sln
-  PERSISTENCE: be_rallyhubv2/be_rallyhubv2.persistence
+  PERSISTENCE: be_rallyhubv2/be_rallyhubv2.infrastructure
   API: be_rallyhubv2/be_rallyhubv2.api
-  DOTNET_NOLOGO: true
-  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_NOLOGO: true #tắt logo khỏi log nhiều
+  DOTNET_CLI_TELEMETRY_OPTOUT: true #tắt việc gửi số liệu về microsoft
 
 jobs:
   build:

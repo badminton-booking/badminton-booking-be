@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Text.Json;
-using be_rallyhubv2.domain.exceptions;
-using be_rallyhubv2.middlewares;
+using be_rallyhubv2.domain;
+using be_rallyhubv2.setup;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;

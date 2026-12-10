@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.presentation.security;
+﻿using be_rallyhubv2.setup;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;

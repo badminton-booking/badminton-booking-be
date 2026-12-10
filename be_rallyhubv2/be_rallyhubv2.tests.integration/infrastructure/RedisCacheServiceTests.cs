@@ -1,9 +1,5 @@
-﻿using be_rallyhubv2.application.abstractions;
-using be_rallyhubv2.application.behaviors;
-using be_rallyhubv2.contract.abstractions.common;
-using be_rallyhubv2.contract.abstractions.messages;
-using be_rallyhubv2.contract.abstractions.results;
-using be_rallyhubv2.infrastructure.caching;
+﻿using be_rallyhubv2.application.common;
+using be_rallyhubv2.infrastructure.services;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.Redis;
 

@@ -1,11 +1,8 @@
 ﻿using System.Globalization;
 using System.Reflection;
 using System.Resources;
-using be_rallyhubv2.contract.abstractions.common;
-using be_rallyhubv2.contract.abstractions.results;
-using be_rallyhubv2.contract.resources;
-using be_rallyhubv2.application.behaviors;
-using be_rallyhubv2.contract.services.identity;
+using be_rallyhubv2.application.common;
+using be_rallyhubv2.application.features.identity;
 
 
 namespace be_rallyhubv2.tests.unit.abstractions;

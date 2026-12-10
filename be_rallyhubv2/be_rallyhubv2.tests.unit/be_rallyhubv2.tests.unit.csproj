@@ -14,6 +14,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
     <PackageReference Include="xunit" Version="2.5.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
   </ItemGroup>
@@ -23,10 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\be_rallyhubv2.contract\be_rallyhubv2.contract.csproj" />
     <ProjectReference Include="..\be_rallyhubv2.domain\be_rallyhubv2.domain.csproj" />
     <ProjectReference Include="..\be_rallyhubv2.application\be_rallyhubv2.application.csproj" />
     <ProjectReference Include="..\be_rallyhubv2.infrastructure\be_rallyhubv2.infrastructure.csproj" />
+    <ProjectReference Include="..\be_rallyhubv2.api\be_rallyhubv2.api.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,89 @@
+# Render Blueprint cho môi trường DEV (nhánh develop)
+# Tạo trên Render: New > Blueprint > chọn repo, nhánh develop, Blueprint Path = render.dev.yaml
+#
+# Không ghi mật khẩu thật vào file này:
+#   - generateValue: true -> Render tự sinh chuỗi ngẫu nhiên mội lần khi tạo
+#   - sync: false -> Render hỏi giá trị trên Dashboard lúc tạo (và không ghi đè về sau)
+
+services:
+  - type: web
+    name: rallyhub-api-dev
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: develop
+    rootDir: be_rallyhubv2
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    #Deploy do Github Actions ra lệnh (sau khi test và migration xong), không tự chạy khi có commit
+    autoDeployTrigger: "off"
+    healthCheckPath: /health/live
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Staging
+      - key: ReverseProxy__TrustForwardedHeaders
+        value: "true"
+      - key: Swagger__Enabled
+        value: "true"
+      - key: Serilog__MinimumLevel__Default
+        value: Information
+      - key: Serilog__MinimumLevel__Override__Microsoft
+        value: Warning
+
+      - key: ConnectionStrings__Postgres
+        sync: false
+      - key: ConnectionStrings__Redis
+        sync: false
+        
+      - key: Jwt__Issuer
+        value: rallyhub
+      - key: Jwt__Audience
+        value: rallyhub-clients
+      - key: Jwt__SigningKey
+        generateValue: true
+      - key: PasswordHashing__Pepper
+        generateValue: true
+        
+      - key: Mail__Host
+        sync: false
+      - key: Mail__Port
+        value: "2525"
+      - key: Mail__UseSsl
+        value: "true"
+      - key: Mail__FromAddress
+        sync: false
+      - key: Mail__DisplayName
+        value: RallyHub (dev)
+        
+      - key: Cloudinary__CloudName
+        sync: false
+      - key: Cloudinary__ApiKey
+        sync: false
+      - key: Cloudinary__ApiSecret
+        sync: false
+      - key: Cloudinary__FolderPrefix
+        value: rallyhub-dev
+        
+      - key: Google__ClientId
+        sync: false
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: BootstrapAdmin__Email
+        sync: false
+      - key: BootstrapAdmin__Password
+        sync: false
+        
+  - type: keyvalue
+    name: rallyhub-cache-dev
+    plan: free
+    region: singapore
+    # Rỗng = chỉ các dịch vụ trong cùng tài khoản và vùng được nối vào
+    ipAllowList: [ ]
+    
+databases:
+  - name: rallyhub-db-dev
+    databaseName: rallyhub
+    user: rallyhub
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"

@@ -1,0 +1,144 @@
+name: Deploy
+
+# Merge vào develop -> deploy môi trường dev (Render). Prod chạy VPS, làm ở task sau nên chưa có ở đây.
+# Chạy lại tay: tab Actions -> Deploy -> Run workflow (chọn nhánh develop).
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+# Mỗi nhánh deploy lần lượt, KHÔNG hủy lượt đang chạy giữa chừng (tránh bỏ dở migration)
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PERSISTENCE: be_rallyhubv2/be_rallyhubv2.infrastructure
+  API: be_rallyhubv2/be_rallyhubv2.api
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  ci:
+    name: CI
+    if: github.ref == 'refs/heads/develop'  #có nghĩa là chỉ cho chạy cái CI này trên nhánh develop thôi -> workflow_dispatch:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Migrate & Deploy
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # GitHub Environment "dev": nơi chứa secrets và biến của môi trường dev
+    environment:
+      name: dev
+      url: ${{ vars.APP_URL }}/swagger
+    outputs:
+      migrate: ${{ steps.migrate.outcome }}
+      deploy: ${{ steps.deploy.outcome }}
+      smoke: ${{ steps.smoke.outcome }}
+      app_url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet tool install --global dotnet-ef --version 8.0.11
+      - run: dotnet restore "$API"
+
+      # Migration chạy TRƯỚC khi deploy code mới: bảng phải sẵn sàng khi app khởi động
+      - name: Áp migration lên database của môi trường
+        id: migrate
+        env:
+          ConnectionStrings__Postgres: ${{ secrets.DATABASE_CONNECTION }}
+        run: dotnet ef database update --project "$PERSISTENCE" --startup-project "$API"
+
+      - name: Deploy commit này lên Render và chờ kết quả
+        id: deploy
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: bash .github/scripts/render-deploy.sh
+
+      # Render báo "live" chưa chắc app nối được DB và Redis: gọi /health/ready để chắc chắn
+      - name: Kiểm tra app sau deploy
+        id: smoke
+        if: ${{ vars.APP_URL != '' }}
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          for i in $(seq 1 30); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "${APP_URL%/}/health/ready" || true)"
+            echo "Lần ${i}: HTTP ${code}"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "::error::${APP_URL%/}/health/ready không trả 200 sau 5 phút"
+          exit 1
+
+
+  publish-release:
+    name: Release dev
+    needs: release
+    if: ${{ needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+  
+    # Chỉ job này được ghi vào repo (tạo release/tag);
+    # các job khác vẫn chỉ đọc
+    permissions:
+      contents: write
+  
+    steps:
+      - name: Cập nhật release "dev" (chỉ giữ 1 release, ghi đè mỗi lần deploy)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          APP_URL: ${{ needs.release.outputs.app_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  
+        run: |
+          gh release delete dev --repo "$REPO" --cleanup-tag --yes || true
+  
+          NOTES="$(printf 'Swagger: %s/swagger\nCommit: %s\nLượt chạy: %s' \
+            "${APP_URL%/}" \
+            "${SHA:0:7}" \
+            "$RUN_URL")"
+  
+          gh release create dev --repo "$REPO" --target "$SHA" --prerelease \
+            --title "Dev (${SHA:0:7})" \
+            --notes "$NOTES"
+
+  notify:
+    name: Discord
+    needs: [ci, release]
+    # always(): vẫn báo khi CI hoặc deploy đỏ
+    if: ${{ always() && github.ref == 'refs/heads/develop' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Gửi kết quả vào Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ENV_NAME: dev
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          APP_URL: ${{ needs.release.outputs.app_url }}
+          CI_RESULT: ${{ needs.ci.result }}
+          MIGRATE_RESULT: ${{ needs.release.outputs.migrate || 'skipped' }}
+          DEPLOY_RESULT: ${{ needs.release.outputs.deploy || 'skipped' }}
+          SMOKE_RESULT: ${{ needs.release.outputs.smoke || 'skipped' }}
+          STATUS: ${{ (needs.ci.result == 'success' && needs.release.result == 'success') && 'success' || ((needs.ci.result == 'cancelled' || needs.release.result == 'cancelled') && 'cancelled' || 'failure') }}
+        run: bash .github/scripts/discord-notify.sh

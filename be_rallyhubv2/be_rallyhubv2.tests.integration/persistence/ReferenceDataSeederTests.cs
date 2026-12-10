@@ -1,8 +1,8 @@
-﻿using be_rallyhubv2.domain.constants;
+﻿using be_rallyhubv2.domain;
 using be_rallyhubv2.domain.entities;
 using be_rallyhubv2.domain.enums;
-using be_rallyhubv2.persistence;
-using be_rallyhubv2.persistence.seeding;
+using be_rallyhubv2.infrastructure.persistence;
+using be_rallyhubv2.infrastructure.persistence.seeding;
 using be_rallyhubv2.tests.integration.support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

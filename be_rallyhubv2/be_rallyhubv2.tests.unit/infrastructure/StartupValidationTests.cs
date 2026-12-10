@@ -1,4 +1,4 @@
-﻿using be_rallyhubv2.infrastructure.dependencyInjection;
+﻿using be_rallyhubv2.infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

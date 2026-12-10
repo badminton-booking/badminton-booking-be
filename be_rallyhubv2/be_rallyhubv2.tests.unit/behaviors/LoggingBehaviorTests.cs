@@ -1,6 +1,4 @@
-﻿using be_rallyhubv2.application.behaviors;
-using be_rallyhubv2.contract.abstractions.common;
-using be_rallyhubv2.contract.abstractions.results;
+﻿using be_rallyhubv2.application.common;
 using Microsoft.Extensions.Logging;
 
 namespace be_rallyhubv2.tests.unit.behaviors;
