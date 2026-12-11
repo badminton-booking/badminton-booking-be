@@ -34,6 +34,10 @@ public sealed class EfUnitOfWork(AppDbContext dbContext) : IUnitOfWork, IAsyncDi
         {
             throw translated;
         }
+        catch (Exception exception) when (PostgresErrorTranslator.IsConcurrencyConflict(exception))
+        {
+            throw new ConcurrencyConflictException(inner: exception);
+        }
     }
 
     public async Task CommitAsync(CancellationToken cancellationToken)

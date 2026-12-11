@@ -31,4 +31,20 @@ internal static class PostgresErrorTranslator
         translated = new ConstraintViolationException(kind.Value, postgres.ConstraintName, exception);
         return true;
     }
+    
+    // Deadlock / serialization failure: database hủy một bên để bên kia đi tiếp. Không phải lỗi dữ liệu.
+    // EF bọc lỗi này trong nhiều lớp exception nên phải dò theo InnerException.
+    public static bool IsConcurrencyConflict(Exception exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is PostgresException
+                {
+                    SqlState: PostgresErrorCodes.DeadlockDetected or PostgresErrorCodes.SerializationFailure
+                })
+                return true;
+        }
+
+        return false;
+    }
 }
