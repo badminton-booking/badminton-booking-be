@@ -13,7 +13,7 @@ public sealed class ConstraintViolationException(ConstraintViolationKind kind,
 : Exception($"{kind} constraint '{constraintName}' was violated.", inner)
 {
     public ConstraintViolationKind Kind { get; } = kind;
-    public string ConstraintName { get; } =  constraintName;
+    public string ConstraintName { get; } = constraintName;
 }
 
 //EfUnitOfWork(persistence) biết Postgres và mã ỗi, nhưng không biết nghiệu vụ nên không biết "ux_users_email" nghĩa gì

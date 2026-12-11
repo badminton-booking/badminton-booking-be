@@ -12,12 +12,12 @@ public static class BootstrapAdminSeeder
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             return;
-        
+
         var normalizedEmail = email.Trim().ToLowerInvariant();
-        
-        if(await dbContext.Users.IgnoreQueryFilters().AnyAsync(x => x.Email == normalizedEmail, ct))
+
+        if (await dbContext.Users.IgnoreQueryFilters().AnyAsync(x => x.Email == normalizedEmail, ct))
             return;
-        
+
         var adminRole = await dbContext.Roles.SingleAsync(x => x.RoleKey == RoleKey.Admin, ct);
 
         dbContext.Users.Add(
@@ -30,9 +30,9 @@ public static class BootstrapAdminSeeder
                 Profile = new UserProfile { FullName = "Ông Trùm!!!" },
                 UserRoles = { new UserRole { RoleId = adminRole.Id } },
             });
-        
-        await dbContext.SaveChangesAsync(ct); 
+
+        await dbContext.SaveChangesAsync(ct);
 
     }
-    
+
 }

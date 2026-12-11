@@ -9,15 +9,15 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace be_rallyhubv2.infrastructure.services;
 
-public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProvider): ITokenService
+public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProvider) : ITokenService
 {
-    
+
     private readonly JwtOptions _options = options.Value;
 
     public TimeSpan AccessTokenLifetime => TimeSpan.FromMinutes(_options.AccessTokenMinutes);
-    
+
     public TimeSpan RefreshTokenLifetime => TimeSpan.FromDays(_options.RefreshTokenDays);
-    
+
     public string CreateAccessToken(Guid userId, IEnumerable<string> roles)
     {
         var claims = new List<Claim>
@@ -25,13 +25,13 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider t
             new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
-        
+
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey)),
             SecurityAlgorithms.HmacSha256);
-        
+
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var token = new JwtSecurityToken(
             issuer: _options.Issuer,
@@ -41,7 +41,7 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider t
             expires: now.Add(AccessTokenLifetime),
             signingCredentials: credentials
         );
-        
+
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 

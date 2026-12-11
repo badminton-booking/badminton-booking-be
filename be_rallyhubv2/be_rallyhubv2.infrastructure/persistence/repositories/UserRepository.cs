@@ -5,14 +5,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace be_rallyhubv2.infrastructure.persistence.repositories;
 
-public class UserRepository(AppDbContext dbContext): RepositoryBase<User>(dbContext), IUserRepository
+public class UserRepository(AppDbContext dbContext) : RepositoryBase<User>(dbContext), IUserRepository
 {
 
     private IQueryable<User> WithDetails()
         => Set.Include(x => x.Profile)
             .Include(x => x.UserRoles)
             .ThenInclude(x => x.Role);
-    
+
     public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken)
     => WithDetails().FirstOrDefaultAsync(x => x.Email == email, cancellationToken);
 

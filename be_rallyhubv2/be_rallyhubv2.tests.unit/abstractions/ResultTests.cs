@@ -11,7 +11,7 @@ public class ResultTests
         Assert.Empty(result.Errors);
         Assert.True(result.IsSuccess);
     }
-    
+
     [Fact]
     public void Failure_without_error_throws()
         => Assert.Throws<InvalidOperationException>(() => Result.Failure());

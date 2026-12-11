@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace be_rallyhubv2.infrastructure.persistence.repositories;
 
-public sealed class RefreshTokenRepository(AppDbContext dbContext): RepositoryBase<RefreshToken>(dbContext), IRefreshTokenRepository
+public sealed class RefreshTokenRepository(AppDbContext dbContext) : RepositoryBase<RefreshToken>(dbContext), IRefreshTokenRepository
 {
-    
+
     public async Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken cancellationToken)
         => await Set.FirstOrDefaultAsync(x => x.TokenHash == tokenHash, cancellationToken);
 

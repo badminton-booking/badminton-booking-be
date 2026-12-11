@@ -3,7 +3,7 @@ using be_rallyhubv2.domain.enums;
 
 namespace be_rallyhubv2.domain.repositories;
 
-public interface IRoleRepository: IRepositoryBase<Role>
+public interface IRoleRepository : IRepositoryBase<Role>
 {
     Task<Role> GetByKeyAsync(RoleKey roleKey, CancellationToken cancellationToken);
 }

@@ -71,8 +71,13 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
-      - run: dotnet tool install --global dotnet-ef --version 8.0.11
+      - run: dotnet tool restore
       - run: dotnet restore $SOLUTION
+
+      - name: Kiểm định dạng (sửa bằng "dotnet format whitespace")
+        run: dotnet format whitespace $SOLUTION --verify-no-changes --no-restore
+
+      - run: dotnet build $SOLUTION --configuration Release --no-restore
 
       - name: Model phải khớp migration (quên tạo migration thì đỏ)
         run: dotnet ef migrations has-pending-model-changes --project $PERSISTENCE --startup-project $API

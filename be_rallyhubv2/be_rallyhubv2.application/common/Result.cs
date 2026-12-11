@@ -16,23 +16,23 @@ public class Result
         {
             throw new InvalidOperationException("A failed result must contain at least one error.");
         }
-        
+
         IsSuccess = isSuccess;
         Errors = errors;
     }
-    public bool IsSuccess  { get; }
+    public bool IsSuccess { get; }
     public bool IsFailure => !IsSuccess;
     public IReadOnlyList<Error> Errors { get; }
-    
-    public static Result Success() => new(true, Array.Empty<Error>()); 
-    public static Result Failure(params Error[] errors) => new (false, errors);
+
+    public static Result Success() => new(true, Array.Empty<Error>());
+    public static Result Failure(params Error[] errors) => new(false, errors);
 
 }
 
-public sealed class Result<T>: Result
+public sealed class Result<T> : Result
 {
     private readonly T? _value;
-    
+
     [JsonConstructor]
     //kêu thằng jsonConstructor này dựng cái constructor private này thành object
     //mình chỉ cache những kết quả thành công thôi, nên thường list errors sẽ empty
@@ -40,7 +40,7 @@ public sealed class Result<T>: Result
     {
         _value = value;
     }
-    
+
     public T Value => IsSuccess ? _value! : throw new InvalidOperationException("The value of a failed result cannot be accessed. ");
 
     public static Result<T> Success(T value)
@@ -48,9 +48,9 @@ public sealed class Result<T>: Result
         ArgumentNullException.ThrowIfNull(value);
         return new Result<T>(value, true, Array.Empty<Error>());
     }
-    
+
     public new static Result<T> Failure(params Error[] errors) => new(default, false, errors);
-    
+
     //return Result<BookingResponse>.Failure(BookingErrors.SlotTaken);   // thất bại
     //return Result<BookingResponse>.Success(response); 
 }

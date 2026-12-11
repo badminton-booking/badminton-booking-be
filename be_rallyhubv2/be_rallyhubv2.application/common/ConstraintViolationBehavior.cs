@@ -37,7 +37,7 @@ public class ConstraintErrorMap
         ["ux_bookings_user_campaign_code"] = BookingErrors.CampaignCodeAlreadyUsed,
         ["ux_users_email"] = IdentityErrors.EmailTaken,
     };
-    
+
     public static bool TryGet(string constraintName, out Error error)
         => Errors.TryGetValue(constraintName, out error!);
 }

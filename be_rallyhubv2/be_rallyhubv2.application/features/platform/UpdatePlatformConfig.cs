@@ -17,7 +17,7 @@ public sealed class UpdatePlatformConfigValidator : AbstractValidator<UpdatePlat
     }
 }
 
-public sealed class UpdatePlatformConfigHandler(IConfigRepository configs): ICommandHandler<UpdatePlatformConfigCommand>
+public sealed class UpdatePlatformConfigHandler(IConfigRepository configs) : ICommandHandler<UpdatePlatformConfigCommand>
 {
     public async Task<Result> Handle(UpdatePlatformConfigCommand request, CancellationToken cancellationToken)
     {
@@ -25,12 +25,12 @@ public sealed class UpdatePlatformConfigHandler(IConfigRepository configs): ICom
 
         if (!PlatformConfigRules.Ranges.TryGetValue(request.Key, out var range))
             return Result.Failure(notFound);
-        
+
         var value = request.Value!.Value;
-        
-        if(value < range.Min || value > range.Max)
-            return Result.Failure(PlatformErrors.ValueOutOfRange with  { Args = [range.Min, range.Max] });
-        
+
+        if (value < range.Min || value > range.Max)
+            return Result.Failure(PlatformErrors.ValueOutOfRange with { Args = [range.Min, range.Max] });
+
         var config = await configs.GetPlatformByKeyAsync(request.Key, cancellationToken);
         if (config == null)
         {

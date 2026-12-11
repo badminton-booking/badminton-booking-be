@@ -23,7 +23,7 @@ public class ErrorMessagesTests
             .Concat(typeof(PlatformErrors).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Select(field => new object[] { ((Error)field.GetValue(null)!).Code }))
             .DistinctBy(x => (string)x[0]);
-    
+
     [Theory]
     [MemberData(nameof(AllCodes))]
     public void Every_code_has_english_and_vietnamese(string code)

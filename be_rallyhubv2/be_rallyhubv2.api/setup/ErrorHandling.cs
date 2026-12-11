@@ -12,7 +12,7 @@ namespace be_rallyhubv2.setup;
 
 //lỗi nghiệp vụ là result rồi nên sẽ không đi qua bên này nữa
 public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger,
-    IHostEnvironment environment): IExceptionHandler
+    IHostEnvironment environment) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
@@ -24,11 +24,11 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             BadHttpRequestException bad => ApiProblem.Create(context, bad.StatusCode, CommonErrors.BadRequest.Code),
             _ => Unexpected(context, exception)
         };
-        
+
         context.Response.StatusCode = problem.Status!.Value;
         await context.Response.WriteAsJsonAsync(
-            problem, options: null, contentType:  "application/problem+json", cancellationToken) ;
-        
+            problem, options: null, contentType: "application/problem+json", cancellationToken);
+
         return true;
     }
 
@@ -36,14 +36,14 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
     {
         logger.LogError(exception, "Unhandled exception for {Method} {Path}",
             context.Request.Method, context.Request.Path);
-        
+
         var problem = ApiProblem.Create(context, StatusCodes.Status500InternalServerError, CommonErrors.Unexpected.Code);
-        
-        if(environment.IsDevelopment())
+
+        if (environment.IsDevelopment())
             problem.Extensions["exception"] = exception.ToString();
-        
+
         return problem;
-            
+
     }
 }
 
@@ -52,7 +52,7 @@ public static class ProblemDetailsDefaults
     //Bổ sung "code" và thông báo đã dịch cho cac lỗi do ASP.NET tự sinh (401, 403, 404, 429, ....)
     //thằng này là thằng default, nó khác với thằng ApiProblem
     //khác ở chỗ nó sẽ là những lỗi mà ASP.NEt tự sinh, khi gõ sai như url, spam quá nhiều -> nếu thằng ApiProblem mà chưa
-        //bắt lại thì thằng này sẽ handle
+    //bắt lại thì thằng này sẽ handle
     public static void Apply(ProblemDetailsContext context)
     {
         var problem = context.ProblemDetails;
@@ -71,7 +71,7 @@ public static class ProblemDetailsDefaults
             >= StatusCodes.Status500InternalServerError => CommonErrors.Unexpected,
             _ => CommonErrors.BadRequest
         };
-        
+
         problem.Extensions["code"] = error.Code;
         problem.Detail = ApiProblem.Localize(context.HttpContext, error.Code, error.Args);
     }
@@ -94,11 +94,11 @@ public static class ApiProblem
 
         problem.Extensions["code"] = code;
         problem.Extensions["traceId"] = context.TraceIdentifier;
-        
+
         return problem;
     }
     //hàm lối tắt khi mình đã có object error | dunfh khi có Error
-    public static ProblemDetails FromError(HttpContext  context, Error error)
+    public static ProblemDetails FromError(HttpContext context, Error error)
         => Create(context, StatusOf(error.Type), error.Code, error.Args);
 
     public static ProblemDetails Validation(HttpContext context, IEnumerable<ValidationFailure> failures)
@@ -110,16 +110,16 @@ public static class ApiProblem
                 failures.ErrorCode,
                 Localize(context, failures.ErrorCode, Array.Empty<object>(), failures.ErrorMessage)))
             .ToArray();
-        
+
         return problem;
     }
-    
-    
+
+
     public static string Localize(HttpContext context, string code, object[] args, string? fallback = null)
     {
         var localizer = context.RequestServices.GetRequiredService<IStringLocalizer<ErrorMessages>>();
         var message = localizer[code, args];
-        
+
         return message.ResourceNotFound ? fallback ?? code : message.Value;
     }
 
@@ -132,7 +132,7 @@ public static class ApiProblem
         ErrorType.Forbidden => StatusCodes.Status403Forbidden,
         _ => StatusCodes.Status400BadRequest
     };
-    
+
     private static string ToCamelCase(string propertyPath)
     => string.Join('.', propertyPath.Split('.')
         .Select(part => part.Length == 0 ? part : char.ToLowerInvariant(part[0]) + part[1..]));
