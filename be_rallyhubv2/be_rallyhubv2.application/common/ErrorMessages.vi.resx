@@ -28,4 +28,10 @@
     <data name="Identity.EmailInvalid" xml:space="preserve"><value>Email không hợp lệ.</value></data>
     <data name="Identity.PasswordRequired" xml:space="preserve"><value>Vui lòng nhập mật khẩu.</value></data>
     <data name="Identity.IdTokenRequired" xml:space="preserve"><value>Thiếu mã đăng nhập Google.</value></data>
+    <data name="Common.InvalidAmount" xml:space="preserve"><value>Số tiền không được âm.</value></data>
+    <data name="Platform.SearchTooLong" xml:space="preserve"><value>Từ khóa tìm kiếm tối đa 100 ký tự.</value></data>
+    <data name="Platform.ValueRequired" xml:space="preserve"><value>Vui lòng nhập giá trị.</value></data>
+    <data name="Platform.ConfigNotFound" xml:space="preserve"><value>Không có cấu hình &quot;{0}&quot;.</value></data>
+    <data name="Platform.ValueOutOfRange" xml:space="preserve"><value>Giá trị phải từ {0} đến {1}.</value></data>
+
 </root> 

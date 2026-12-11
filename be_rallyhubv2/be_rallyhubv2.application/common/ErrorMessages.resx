@@ -28,4 +28,10 @@
     <data name="Identity.EmailInvalid" xml:space="preserve"><value>Email is not valid.</value></data>
     <data name="Identity.PasswordRequired" xml:space="preserve"><value>Password is required.</value></data>
     <data name="Identity.IdTokenRequired" xml:space="preserve"><value>Google token is required.</value></data>
+    <data name="Common.InvalidAmount" xml:space="preserve"><value>Amount must not be negative.</value></data>
+    <data name="Platform.SearchTooLong" xml:space="preserve"><value>Search text must not exceed 100 characters.</value></data>
+    <data name="Platform.ValueRequired" xml:space="preserve"><value>Value is required.</value></data>
+    <data name="Platform.ConfigNotFound" xml:space="preserve"><value>Configuration &quot;{0}&quot; does not exist.</value></data>
+    <data name="Platform.ValueOutOfRange" xml:space="preserve"><value>Value must be between {0} and {1}.</value></data>
+
 </root>

@@ -18,11 +18,32 @@ public static class SwaggerSetup
                 options.SubstituteApiVersionInUrl = true;//thay chỗ giữ trong URL bằng số thật
             });
         services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen();
+        services.AddSwaggerGen(options => options.CustomSchemaIds(SchemaId));
         
         return services;
     }
 
+    public static string SchemaId(Type type)
+    {
+        var name = type.Name.Split('`')[0];
+        
+        return type.IsGenericType
+            ? name + "Of" + string.Join("And", type.GetGenericArguments().Select(SchemaId))
+            : name;
+    }
+    /*
+     - Vấn đề Swagger: C# không có sẵn tên chữ đẹp cho kiểu generic
+     PagedResult<PlatformConfigResponse> tự nó chỉ có tên kỹ thuật là PageResult1`.
+     Swagger phải tự ghép tên, và nó ghép ngược:
+     
+     PlatformConfigResponsePagedResult     ← FE đọc: "cái gì đây?"  
+     
+     Cách giải: hàm SchemaId tự ghép tên theo đúng thứ tự đọc:
+     
+     PagedResult  +  "Of"  +  PlatformConfigResponse                                 
+      → PagedResultOfPlatformConfigResponse     ← "trang kết quả của                  
+      PlatformConfigResponse"
+     */
     public static WebApplication UseApiDocumentation(this WebApplication app)
     {
         // Đăng nhập bằng enpoint login ngay trong Swagger: trình duyệt tự giữ cookie, không cần dán token
