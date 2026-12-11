@@ -33,7 +33,7 @@ public class DeadlockTranslationTests(PostgreSqlFixture fixture)
         Assert.Single(results, succeeded => succeeded);
         Assert.Single(results, succeeded => !succeeded);
     }
-    
+
     // //vì mình chưa bắt lỗi 40P1-> nên test trên lúc chưa bổ sung deadlock sẽ bị lỗi
     // //Deadlock/ serrialization failure: database hủy một bên đẻ bên kia đi tiếp. Không phải lỗi dữ liệu
     // public static bool IsConcurrencyConflict(Exception exception)
