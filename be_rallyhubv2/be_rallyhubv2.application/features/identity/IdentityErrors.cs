@@ -5,7 +5,7 @@ namespace be_rallyhubv2.application.features.identity;
 public static class IdentityErrors
 {
     public static readonly Error EmailTaken = Error.Conflict("Identity.EmailTaken");
-    
+
     public static readonly Error InvalidCredentials = Error.Unauthorized("Identity.InvalidCredentials");
     public static readonly Error InvalidRefreshToken = Error.Unauthorized("Identity.InvalidRefreshToken");
     public static readonly Error InvalidGoogleToken = Error.Unauthorized("Identity.InvalidGoogleToken");

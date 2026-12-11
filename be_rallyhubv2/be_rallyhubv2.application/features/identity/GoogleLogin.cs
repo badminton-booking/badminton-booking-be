@@ -6,7 +6,7 @@ using FluentValidation;
 
 namespace be_rallyhubv2.application.features.identity;
 
-public sealed record GoogleLoginCommand(string IdToken): ICommand<SessionResponse>, ISensitiveRequest;
+public sealed record GoogleLoginCommand(string IdToken) : ICommand<SessionResponse>, ISensitiveRequest;
 
 public sealed class GoogleLoginValidator : AbstractValidator<GoogleLoginCommand>
 {
@@ -21,25 +21,25 @@ public sealed class GoogleLoginHandler(
     IUserRepository users,
     IRoleRepository roles,
     SessionIssuer sessionIssuer,
-    TimeProvider timeProvider): ICommandHandler<GoogleLoginCommand, SessionResponse>
+    TimeProvider timeProvider) : ICommandHandler<GoogleLoginCommand, SessionResponse>
 {
     public async Task<Result<SessionResponse>> Handle(GoogleLoginCommand request, CancellationToken cancellationToken)
     {
         var google = await verifier.VerifyAsync(request.IdToken, cancellationToken);
-        if(google is null)
+        if (google is null)
             return Result<SessionResponse>.Failure(IdentityErrors.InvalidGoogleToken);
-        
-        if(!google.EmailVerified)
+
+        if (!google.EmailVerified)
             return Result<SessionResponse>.Failure(IdentityErrors.GoogleEmailNotVerified);
 
-        var user = await users.GetByExternalLoginAsync(ExternalLoginProvider.Google, google.Subject, cancellationToken) 
+        var user = await users.GetByExternalLoginAsync(ExternalLoginProvider.Google, google.Subject, cancellationToken)
             ?? await LinkOrRegisterAsync(google, cancellationToken);
-        
-        if(user.Status == UserStatus.Banned)
+
+        if (user.Status == UserStatus.Banned)
             return Result<SessionResponse>.Failure(IdentityErrors.AccountBanned);
-        
+
         var (session, _) = await sessionIssuer.IssueAsync(user, Guid.NewGuid(), cancellationToken);
-        
+
         return Result<SessionResponse>.Success(session);
     }
 
@@ -64,9 +64,9 @@ public sealed class GoogleLoginHandler(
                 existing.Status = UserStatus.Verified;
                 existing.EmailVerifiedAt = now;
             }
-            
+
             existing.ExternalLogins.Add(externalLogin);
-            return  existing;
+            return existing;
         }
 
         var customerRole = await roles.GetByKeyAsync(RoleKey.Customer, cancellationToken);
@@ -87,7 +87,7 @@ public sealed class GoogleLoginHandler(
 
         };
         users.Add(user);
-        
+
         return user;
-    } 
+    }
 }

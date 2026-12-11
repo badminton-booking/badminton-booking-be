@@ -4,13 +4,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace be_rallyhubv2.infrastructure.persistence.repositories;
 
-public abstract class RepositoryBase<T>(AppDbContext dbContext): IRepositoryBase<T>
+public abstract class RepositoryBase<T>(AppDbContext dbContext) : IRepositoryBase<T>
     where T : BaseEntity
 {
     protected AppDbContext DbContext { get; } = dbContext;
-    
+
     protected DbSet<T> Set => DbContext.Set<T>();
-    
+
     public Task<T?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
         => Set.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 

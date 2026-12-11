@@ -33,7 +33,7 @@ public class PaginationTests
     [Fact]
     public void Empty_result_has_no_next_page()
         => Assert.False(new PagedResult<int>(Array.Empty<int>(), 1, 10, 0).HasNextPage);
-    
+
     [Fact]
     public void Huge_page_never_produces_a_negative_skip()
     {

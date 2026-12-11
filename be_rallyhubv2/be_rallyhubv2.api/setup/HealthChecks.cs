@@ -5,7 +5,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace be_rallyhubv2.setup;
 
-public sealed class PostgresHealthCheck(AppDbContext db): IHealthCheck
+public sealed class PostgresHealthCheck(AppDbContext db) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = new CancellationToken())
     => await db.Database.CanConnectAsync(cancellationToken)
@@ -13,7 +13,7 @@ public sealed class PostgresHealthCheck(AppDbContext db): IHealthCheck
         : HealthCheckResult.Unhealthy("Can't connect to database");
 }
 
-public sealed class RedisHealthCheck(IDistributedCache cache): IHealthCheck
+public sealed class RedisHealthCheck(IDistributedCache cache) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
@@ -38,7 +38,7 @@ public static class HealthCheckExtensions
         services.AddHealthChecks()
             .AddCheck<PostgresHealthCheck>("postgres", tags: new[] { ReadyTag })
             .AddCheck<RedisHealthCheck>("redis", tags: new[] { ReadyTag });
-        
+
         return services;
     }
 

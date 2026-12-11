@@ -1758,7 +1758,7 @@ namespace be_rallyhubv2.infrastructure.persistence.Migrations
                 table: "users",
                 column: "email",
                 unique: true);
-            
+
             migrationBuilder.Sql(@"
                 ALTER TABLE booking_details
                 ADD CONSTRAINT ex_booking_details_court_time_overlap

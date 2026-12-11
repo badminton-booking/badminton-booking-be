@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace be_rallyhubv2.infrastructure.persistence.repositories;
 
-public sealed class RoleRepository(AppDbContext dbContext): RepositoryBase<Role>(dbContext), IRoleRepository
+public sealed class RoleRepository(AppDbContext dbContext) : RepositoryBase<Role>(dbContext), IRoleRepository
 {
     public Task<Role> GetByKeyAsync(RoleKey roleKey, CancellationToken cancellationToken)
         => Set.SingleAsync(x => x.RoleKey == roleKey, cancellationToken);

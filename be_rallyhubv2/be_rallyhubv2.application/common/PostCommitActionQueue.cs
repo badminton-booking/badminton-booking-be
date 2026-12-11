@@ -9,9 +9,9 @@ public interface IPostCommitActionQueue
     Task RunAllAsync(CancellationToken cancellationToken);
 }
 
-public sealed class PostCommitActionQueue(ILogger<PostCommitActionQueue> logger): IPostCommitActionQueue
+public sealed class PostCommitActionQueue(ILogger<PostCommitActionQueue> logger) : IPostCommitActionQueue
 {
-    
+
     private readonly Queue<Func<CancellationToken, Task>> _actions = new();
 
     public void Enqueue(Func<CancellationToken, Task> action) => _actions.Enqueue(action);

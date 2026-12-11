@@ -22,13 +22,13 @@ public static class DependencyInjection
             config.AddOpenBehavior(typeof(ConstraintViolationBehavior<,>));
             config.AddOpenBehavior(typeof(TransactionBehavior<,>));
         });
-        
+
         service.TryAddSingleton(TimeProvider.System);
         service.AddScoped<IPostCommitActionQueue, PostCommitActionQueue>();
         service.AddScoped<IPermissionService, PermissionService>();
         service.AddScoped<SessionIssuer>();
 
-        
+
         return service;
     }
 }

@@ -19,7 +19,7 @@ public sealed record PaginationRequest
         get => _pageSize;
         init => _pageSize = value < 1 ? DefaultPageSize : Math.Min(value, MaxPageSize);
     }
-    
+
     public int Skip => (int)Math.Min((long)(Page - 1) * PageSize, int.MaxValue);
 }
 

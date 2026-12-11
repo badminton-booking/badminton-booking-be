@@ -19,11 +19,11 @@ public sealed class DeployApiFactory : ApiFactory
 }
 
 
-public  class DeploymentConfigTests(ApiFactory local, DeployApiFactory deployed): IClassFixture<ApiFactory>, IClassFixture<DeployApiFactory>
+public class DeploymentConfigTests(ApiFactory local, DeployApiFactory deployed) : IClassFixture<ApiFactory>, IClassFixture<DeployApiFactory>
 {
     private static ForwardedHeadersOptions ForwardedOptionsOf(ApiFactory factory)
         => factory.Services.GetRequiredService<IOptions<ForwardedHeadersOptions>>().Value;
-    
+
     [Fact]
     public void By_default_only_a_proxy_on_the_same_machine_is_trusted()
     {

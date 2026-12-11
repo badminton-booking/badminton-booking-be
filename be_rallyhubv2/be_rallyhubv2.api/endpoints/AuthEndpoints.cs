@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace be_rallyhubv2.endpoints;
 
-public sealed class AuthEndpoints: ApiEndpoint, ICarterModule
+public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
@@ -26,11 +26,11 @@ public sealed class AuthEndpoints: ApiEndpoint, ICarterModule
             .RequireRateLimiting(RateLimitPolicies.Auth)
             .Produces<UserInfoResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
-        
+
         group.MapPost("refresh", Refresh)
             .Produces<UserInfoResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
-        
+
         group.MapPost("logout", Logout)
             .Produces(StatusCodes.Status204NoContent);
 
@@ -49,14 +49,14 @@ public sealed class AuthEndpoints: ApiEndpoint, ICarterModule
         return SignIn(context, cookies, result);
     }
 
-    private static async Task<IResult> GoogleLogin(GoogleLoginRequest  body, ISender sender, AuthCookieService cookies,
+    private static async Task<IResult> GoogleLogin(GoogleLoginRequest body, ISender sender, AuthCookieService cookies,
         HttpContext context, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GoogleLoginCommand(body.IdToken), cancellationToken);
-        
+
         return SignIn(context, cookies, result);
     }
-    
+
     private static async Task<IResult> Refresh(ISender sender, AuthCookieService cookies, HttpContext context,
         CancellationToken cancellationToken)
     {
@@ -71,23 +71,23 @@ public sealed class AuthEndpoints: ApiEndpoint, ICarterModule
         }
         //Mọi trường hợp refresh thất bại: xóa cookie, bắt đăng nhập lại
         cookies.ClearAuthCookies(context.Response);
-        return  ToProblem(context, Result.Failure(IdentityErrors.InvalidRefreshToken));
+        return ToProblem(context, Result.Failure(IdentityErrors.InvalidRefreshToken));
     }
-    
+
     private static async Task<IResult> Logout(ISender sender, AuthCookieService cookies, HttpContext context,
         CancellationToken cancellationToken)
     {
         var refreshToken = context.Request.Cookies[AuthCookieNames.RefreshToken];
         var result = await sender.Send(new LogoutCommand(refreshToken), cancellationToken);
-        
+
         cookies.ClearAuthCookies(context.Response);
 
         return ToResponse(context, result);
     }
-    
+
     private static async Task<IResult> Me(ISender sender, HttpContext context, CancellationToken cancellationToken)
-        => ToResponse(context, await sender.Send(new GetMeQuery(), cancellationToken ));
-    
+        => ToResponse(context, await sender.Send(new GetMeQuery(), cancellationToken));
+
     private static IResult SignIn(HttpContext context, AuthCookieService cookies, Result<SessionResponse> result)
     {
         if (result.IsFailure)

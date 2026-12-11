@@ -6,7 +6,7 @@ using Testcontainers.PostgreSql;
 
 namespace be_rallyhubv2.tests.integration.support;
 
-public sealed class PostgreSqlFixture: IAsyncLifetime
+public sealed class PostgreSqlFixture : IAsyncLifetime
 {
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder()
@@ -14,19 +14,19 @@ public sealed class PostgreSqlFixture: IAsyncLifetime
         .Build();
 
     public ServiceProvider Services { get; private set; } = null!;
-    
+
     public async Task InitializeAsync()
     {
         await _container.StartAsync();
-        
+
         var services = new ServiceCollection();
         services.AddPersistence(_container.GetConnectionString());
         Services = services.BuildServiceProvider();
-        
+
         await using var scope = Services.CreateAsyncScope();
 
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
-        
+
     }
 
     public async Task DisposeAsync()
@@ -36,7 +36,7 @@ public sealed class PostgreSqlFixture: IAsyncLifetime
     }
 
     [CollectionDefinition(Name)]
-    public sealed class PostgreSqlCollection  : ICollectionFixture<PostgreSqlFixture>
+    public sealed class PostgreSqlCollection : ICollectionFixture<PostgreSqlFixture>
     {
         public const string Name = "postgres";
     }

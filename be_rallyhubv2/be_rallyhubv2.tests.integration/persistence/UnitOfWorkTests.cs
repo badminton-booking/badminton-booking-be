@@ -70,7 +70,7 @@ public class UnitOfWorkTests(PostgreSqlFixture fixture)
 
             await unitOfWork.BeginTransactionAsync(default);
             db.Add(new User { Email = email });
-                                                    await unitOfWork.SaveChangesAsync(default);
+            await unitOfWork.SaveChangesAsync(default);
             await unitOfWork.CommitAsync(default);
         }
 

@@ -22,13 +22,13 @@ public static class ApiServiceCollectionExtensions
         services.AddLocalization();
         services.Configure<RequestLocalizationOptions>(options =>
         {
-            var languages = new [] {new CultureInfo("vi"), new CultureInfo("en")};
-            
+            var languages = new[] { new CultureInfo("vi"), new CultureInfo("en") };
+
             //Chỉ đổi ngôn ngữ giao diện(nếu có). Định dạng số/ngày luôn cố định (invariant).
-           options.DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture, languages[0]);
-           options.SupportedCultures = new[] { CultureInfo.InvariantCulture };
-           options.SupportedUICultures =  languages;
-           options.ApplyCurrentCultureToResponseHeaders = true;
+            options.DefaultRequestCulture = new RequestCulture(CultureInfo.InvariantCulture, languages[0]);
+            options.SupportedCultures = new[] { CultureInfo.InvariantCulture };
+            options.SupportedUICultures = languages;
+            options.ApplyCurrentCultureToResponseHeaders = true;
         });
 
         services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsDefaults.Apply);
@@ -36,10 +36,10 @@ public static class ApiServiceCollectionExtensions
 
         services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper)));
-      
+
         services.AddOptions<ForwardedHeadersOptions>().Configure<IConfiguration>((options, configuration) =>
         {
-             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             //khi deploy Người dùng (IP 14.1.2.3, https) ──▶ Nginx ──▶ API (http)
             //cấu hình cái này lấy ip từ header của proxy và protocol để có thể chặn ip nếu người dùng spam
             if (configuration.GetValue<bool>("ReverseProxy:TrustForwardedHeaders"))//trường hợp nếu mình config là true, tức mình đứng sau 
@@ -52,10 +52,10 @@ public static class ApiServiceCollectionExtensions
             //nhưng vấn đề là ASP nó chỉ chấp nhận đọc header của những request mà nó tin, 
             //request mà nó tin là request đến từ chính máy đó, nhưng request của mình đã qua proxy của render rồi, vậy ần set up để tin
         });
-        
+
         services.AddApiHealthChecks();
-        
-        return services;    
+
+        return services;
     }
 }
 
@@ -70,13 +70,13 @@ public static class ApiSecurityExtensions
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
         services.AddSingleton<AuthCookieService>();
-        
+
         services.AddCorsFromSettings();
         services.AddRateLimitingFromSetting();
 
         services.AddApiDocumentation();
         services.AddCarter();
-        
+
         return services;
     }
 
@@ -107,7 +107,7 @@ public static class ApiSecurityExtensions
                 context => PerMinute(ClientKey(context), limits.WebhookPerMinute));
         });
     }
-    
+
     private static string ClientKey(HttpContext context)
         => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
@@ -123,7 +123,7 @@ public static class ApiSecurityExtensions
 public sealed class CorsSettings
 {
     public const string SectionName = "Cors";
-    
+
     public string[] AllowedOrigins { get; init; } = [];
 }
 

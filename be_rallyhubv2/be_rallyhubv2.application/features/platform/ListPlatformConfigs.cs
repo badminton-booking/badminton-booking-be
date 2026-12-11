@@ -6,7 +6,7 @@ using FluentValidation;
 
 namespace be_rallyhubv2.application.features.platform;
 
-public sealed record ListPlatformConfigsQuery(PaginationRequest Pagination, string? Search): IQuery<PagedResult<PlatformConfigResponse>>;
+public sealed record ListPlatformConfigsQuery(PaginationRequest Pagination, string? Search) : IQuery<PagedResult<PlatformConfigResponse>>;
 
 public sealed class ListPlatformConfigsValidator : AbstractValidator<ListPlatformConfigsQuery>
 {
@@ -17,7 +17,7 @@ public sealed class ListPlatformConfigsValidator : AbstractValidator<ListPlatfor
     }
 }
 
-public sealed class ListPlatformConfigsHandler(IConfigRepository configs): IQueryHandler<ListPlatformConfigsQuery, PagedResult<PlatformConfigResponse>>
+public sealed class ListPlatformConfigsHandler(IConfigRepository configs) : IQueryHandler<ListPlatformConfigsQuery, PagedResult<PlatformConfigResponse>>
 {
     public async Task<Result<PagedResult<PlatformConfigResponse>>> Handle(ListPlatformConfigsQuery request, CancellationToken cancellationToken)
     {
@@ -26,11 +26,11 @@ public sealed class ListPlatformConfigsHandler(IConfigRepository configs): IQuer
 
         var (items, totalCount) =
             await configs.GetPlatformPageAsync(search, paging.Skip, paging.PageSize, cancellationToken);
-        
+
         var page = new PagedResult<PlatformConfigResponse>(items.Select(ToResponse).ToArray(), paging.Page, paging.PageSize, totalCount);
-        
+
         return Result<PagedResult<PlatformConfigResponse>>.Success(page);
-        
+
     }
 
     private static PlatformConfigResponse ToResponse(Config config)

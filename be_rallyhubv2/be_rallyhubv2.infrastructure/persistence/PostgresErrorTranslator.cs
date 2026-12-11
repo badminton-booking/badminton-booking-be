@@ -10,7 +10,7 @@ internal static class PostgresErrorTranslator
     public static bool TryTranslate(
         DbUpdateException exception, [NotNullWhen(true)] out ConstraintViolationException? translated)
     {
-        
+
         translated = null;
 
         if (exception.InnerException is not PostgresException postgres || postgres.ConstraintName is null)
@@ -27,7 +27,7 @@ internal static class PostgresErrorTranslator
 
         if (kind is null)
             return false;
-        
+
         translated = new ConstraintViolationException(kind.Value, postgres.ConstraintName, exception);
         return true;
     }

@@ -39,7 +39,7 @@ public static class JwtCookieAuthentication
                     }
                 };
             });
-        
+
         services.AddAuthorization();
         return services;
     }
@@ -78,7 +78,7 @@ public sealed class AuthCookieService(IHostEnvironment environment)
     };
 }
 
-public sealed record PermissionRequirement(string Permission): IAuthorizationRequirement;
+public sealed record PermissionRequirement(string Permission) : IAuthorizationRequirement;
 
 public sealed class PermissionAuthorizationHandler(IPermissionService permissions, ICurrentUser currentUser)
     : AuthorizationHandler<PermissionRequirement>
@@ -87,8 +87,8 @@ public sealed class PermissionAuthorizationHandler(IPermissionService permission
     {
         if (currentUser.UserId is not { } userId)
             return;
-        
-        if(await permissions.HasPermissionAsync(userId, requirement.Permission, CancellationToken.None))
+
+        if (await permissions.HasPermissionAsync(userId, requirement.Permission, CancellationToken.None))
             context.Succeed(requirement);
     }
 }
@@ -96,13 +96,13 @@ public sealed class PermissionAuthorizationHandler(IPermissionService permission
 public static class PermissionEndpointExtensions
 {
     public static TBuilder RequirePermission<TBuilder>(this TBuilder builder, string permission)
-        where TBuilder: IEndpointConventionBuilder
+        where TBuilder : IEndpointConventionBuilder
         => builder.RequireAuthorization(policy => policy
                         .RequireAuthenticatedUser()
                         .AddRequirements(new PermissionRequirement(permission)));
 }
 
-public sealed class CurrentUser(IHttpContextAccessor accessor): ICurrentUser
+public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
     private ClaimsPrincipal? User => accessor.HttpContext?.User;
 
