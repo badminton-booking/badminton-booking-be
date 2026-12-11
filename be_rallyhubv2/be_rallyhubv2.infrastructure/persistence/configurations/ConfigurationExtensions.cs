@@ -72,3 +72,12 @@ public static class EnumNaming<TEnum> where TEnum : struct ,Enum
         return builder.ToString();
     }
 }
+
+// Cột timestamptz của Npgsql chỉ nhận offset 0. Đổi sang UTC ngay trước khi gửi xuống database.
+public sealed class UtcDateTimeOffsetConverter : ValueConverter<DateTimeOffset, DateTimeOffset>
+{
+    public UtcDateTimeOffsetConverter()
+        : base(value => value.ToUniversalTime(), value => value)
+    {
+    }
+}

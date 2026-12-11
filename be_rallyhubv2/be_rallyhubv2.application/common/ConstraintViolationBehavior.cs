@@ -33,7 +33,7 @@ public class ConstraintErrorMap
 {
     public static readonly IReadOnlyDictionary<string, Error> Errors = new Dictionary<string, Error>
     {
-        ["ex_booking_details_court_time_overlap"] = BookingErrors.SlotToken,
+        ["ex_booking_details_court_time_overlap"] = BookingErrors.SlotTaken,
         ["ux_bookings_user_campaign_code"] = BookingErrors.CampaignCodeAlreadyUsed,
         ["ux_users_email"] = IdentityErrors.EmailTaken,
     };

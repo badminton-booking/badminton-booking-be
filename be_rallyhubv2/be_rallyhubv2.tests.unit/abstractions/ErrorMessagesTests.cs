@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Resources;
 using be_rallyhubv2.application.common;
 using be_rallyhubv2.application.features.identity;
+using be_rallyhubv2.application.features.platform;
 
 
 namespace be_rallyhubv2.tests.unit.abstractions;
@@ -18,7 +19,10 @@ public class ErrorMessagesTests
             .Append(new object[] { "Common.NotFound" })
             .Concat(ConstraintErrorMap.Errors.Values.Select(x => new object[] { x.Code }))
             .Concat(typeof(IdentityErrors).GetFields(BindingFlags.Public | BindingFlags.Static)
-                .Select(field => new object[] { ((Error)field.GetValue(null)!).Code })).DistinctBy(x => (string)x[0]);
+                .Select(field => new object[] { ((Error)field.GetValue(null)!).Code }))
+            .Concat(typeof(PlatformErrors).GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Select(field => new object[] { ((Error)field.GetValue(null)!).Code }))
+            .DistinctBy(x => (string)x[0]);
     
     [Theory]
     [MemberData(nameof(AllCodes))]
