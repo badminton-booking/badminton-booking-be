@@ -20,7 +20,7 @@ public sealed record PaginationRequest
         init => _pageSize = value < 1 ? DefaultPageSize : Math.Min(value, MaxPageSize);
     }
     
-    public int Skip => (Page - 1) * PageSize;
+    public int Skip => (int)Math.Min((long)(Page - 1) * PageSize, int.MaxValue);
 }
 
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount)

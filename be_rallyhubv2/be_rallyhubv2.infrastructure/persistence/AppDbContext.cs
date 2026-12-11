@@ -1,4 +1,5 @@
-﻿using be_rallyhubv2.domain.entities;
+﻿using System.ComponentModel;
+using be_rallyhubv2.domain.entities;
 using be_rallyhubv2.infrastructure.persistence.configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -74,7 +75,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options): DbContext(opt
                 .HaveConversion(typeof(EnumStringConverter<>).MakeGenericType(enumType))
                 .HaveMaxLength(30);
         }
-        
+        configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UtcDateTimeOffsetConverter>();
         base.ConfigureConventions(configurationBuilder);
     }
 
