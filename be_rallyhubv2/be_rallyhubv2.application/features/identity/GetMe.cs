@@ -4,7 +4,7 @@ using be_rallyhubv2.domain.repositories;
 
 namespace be_rallyhubv2.application.features.identity;
 
-public sealed record GetMeQuery: IQuery<UserInfoResponse>;
+public sealed record GetMeQuery : IQuery<UserInfoResponse>;
 
 public class GetMeHandler(ICurrentUser currentUser, IUserRepository users, IPermissionRepository permissions)
     : IQueryHandler<GetMeQuery, UserInfoResponse>
@@ -13,7 +13,7 @@ public class GetMeHandler(ICurrentUser currentUser, IUserRepository users, IPerm
     {
         if (currentUser.UserId is not { } userId)
             return Result<UserInfoResponse>.Failure(CommonErrors.Unauthorized);
-        
+
         var user = await users.GetDetailsAsync(userId, cancellationToken);
         if (user is null || user.Status == UserStatus.Banned)
             return Result<UserInfoResponse>.Failure(CommonErrors.Unauthorized);

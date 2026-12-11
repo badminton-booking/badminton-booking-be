@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace be_rallyhubv2.infrastructure.persistence;
 
-public sealed class AuditableEntityInterceptor: SaveChangesInterceptor
+public sealed class AuditableEntityInterceptor : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,
@@ -13,7 +13,7 @@ public sealed class AuditableEntityInterceptor: SaveChangesInterceptor
         Apply(eventData.Context);
         return base.SavingChanges(eventData, result);
     }
-    
+
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
         InterceptionResult<int> result,
@@ -26,8 +26,8 @@ public sealed class AuditableEntityInterceptor: SaveChangesInterceptor
     private static void Apply(DbContext? context)
     {
         if (context is null) return;
-        
-        var  now = DateTimeOffset.UtcNow;
+
+        var now = DateTimeOffset.UtcNow;
 
         foreach (var entry in context.ChangeTracker.Entries<ISoftDeletable>().ToList())
         {

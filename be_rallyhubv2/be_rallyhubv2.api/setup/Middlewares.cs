@@ -5,14 +5,14 @@ using Serilog.Context;
 namespace be_rallyhubv2.setup;
 
 public sealed class CorrelationIdMiddleware(RequestDelegate next)
-{  
+{
     public const string HeaderName = "X-Correlation-ID";
 
     public async Task InvokeAsync(HttpContext context)
     {
         var incoming = context.Request.Headers[HeaderName].FirstOrDefault();//FE gửi thì dùng lại
         var correlationId = IsAcceptable(incoming) ? incoming! : Guid.NewGuid().ToString("N");//không có thì tự sinh ra để trace
-        
+
         context.TraceIdentifier = correlationId;
         context.Response.OnStarting(() =>//đặt header ngay trước khi gửi nên không bị exception handler xóa mất
         {
@@ -30,7 +30,7 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next)
     private static bool IsAcceptable(string? value)
         => !string.IsNullOrEmpty(value)
             && value.Length <= 64
-            && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-') ;
+            && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-');
 }
 
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
@@ -45,7 +45,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
             headers["Referrer-Policy"] = "no-referrer";
             return Task.CompletedTask;
         });
-        
+
         return next(context);
     }
 }
@@ -90,14 +90,14 @@ public sealed class OriginValidationMiddleware(RequestDelegate next, IOptions<Co
         if (origin is not null)
         {
             return _allowOrigin.Contains(origin) || string.Equals(origin, $"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase);
-            
+
         }
-        
+
         // Không có Origin (webhook, curl, server gọi server), ko cookie: chỉ cho qua nếu khong mang cookie đăng nhập
         return !request.Cookies.ContainsKey(AuthCookieNames.AccessToken)
             && !request.Cookies.ContainsKey(AuthCookieNames.RefreshToken);
     }
-    
+
     private static string? OriginOf(string? referrer)
         => Uri.TryCreate(referrer, UriKind.Absolute, out var uri) ? uri.GetLeftPart(UriPartial.Authority) : null;
     //thử đọc chuỗi URL, sau đó lấy chuỗi bên trái từ giao thức, domain -> port

@@ -19,14 +19,14 @@ public static class SwaggerSetup
             });
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options => options.CustomSchemaIds(SchemaId));
-        
+
         return services;
     }
 
     public static string SchemaId(Type type)
     {
         var name = type.Name.Split('`')[0];
-        
+
         return type.IsGenericType
             ? name + "Of" + string.Join("And", type.GetGenericArguments().Select(SchemaId))
             : name;
@@ -49,7 +49,7 @@ public static class SwaggerSetup
         // Đăng nhập bằng enpoint login ngay trong Swagger: trình duyệt tự giữ cookie, không cần dán token
         app.UseSwagger();
         app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "RallyHub v1"));
-        
+
         return app;
     }
 }

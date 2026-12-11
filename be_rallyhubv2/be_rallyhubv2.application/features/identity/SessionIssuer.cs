@@ -23,14 +23,14 @@ public sealed class SessionIssuer(ITokenService tokenService, IRefreshTokenRepos
         refreshTokens.Add(refreshToken);
 
         var userInfo = UserInfoMapper.ToUserInfo(user,
-            roles,await permissions.GetCodeByRoleIdAsync(roleIds, cancellationToken));
+            roles, await permissions.GetCodeByRoleIdAsync(roleIds, cancellationToken));
 
         var session = new SessionResponse(userInfo, new TokensResponse(
             tokenService.CreateAccessToken(user.Id, roles),
             tokenService.AccessTokenLifetime,
             refreshValue,
             tokenService.RefreshTokenLifetime));
-        
+
         return (session, refreshToken);
 
     }

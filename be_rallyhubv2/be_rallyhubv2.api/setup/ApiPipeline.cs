@@ -12,7 +12,7 @@ public static class ApiPipeline
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseMiddleware<SecurityHeadersMiddleware>();
         app.UseSerilogRequestLogging();
-        
+
         //phải đứng trước exception handler để thông báo lỗi đúng ngôn ngữ của request
         app.UseRequestLocalization();
         app.UseExceptionHandler();
@@ -21,7 +21,7 @@ public static class ApiPipeline
 
         if (app.Configuration.GetValue("Swagger:Enabled", app.Environment.IsDevelopment()))
             app.UseApiDocumentation();
-            
+
         if (app.Environment.IsDevelopment())
         {
             app.UseStaticFiles();
@@ -31,7 +31,7 @@ public static class ApiPipeline
             app.UseHsts();// gửi header Strict-Transport-Security: dặn trình duyệt đợt sau tự dùng https
             app.UseHttpsRedirection();//redirect từ Http sang Https
         }
-        
+
         app.UseRouting();
         app.UseCors();
         app.UseRateLimiter();

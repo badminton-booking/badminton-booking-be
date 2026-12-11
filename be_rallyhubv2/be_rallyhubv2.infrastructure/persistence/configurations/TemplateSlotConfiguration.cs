@@ -22,5 +22,5 @@ public sealed class TemplateSlotConfiguration : BaseEntityConfiguration<Template
         builder.HasOne(x => x.ScheduleTemplate)
             .WithMany(template => template.TemplateSlots)
             .HasForeignKey(x => x.ScheduleTemplateId);
-    }   
+    }
 }

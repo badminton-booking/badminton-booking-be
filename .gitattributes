@@ -1,0 +1,10 @@
+# Trong repo và trên mọi máy đều dùng xuống dòng kiểu LF (CI và Docker chạy Linux).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary

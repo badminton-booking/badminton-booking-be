@@ -7,7 +7,7 @@ namespace be_rallyhubv2.infrastructure.persistence.repositories;
 
 public sealed class EfUnitOfWork(AppDbContext dbContext) : IUnitOfWork, IAsyncDisposable
 {
-    
+
     private IDbContextTransaction? _transaction;
 
     public async Task BeginTransactionAsync(CancellationToken cancellationToken)
@@ -16,7 +16,7 @@ public sealed class EfUnitOfWork(AppDbContext dbContext) : IUnitOfWork, IAsyncDi
         {
             throw new InvalidOperationException("The transaction has already been started.");
         }
-        
+
         _transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
     }
 
@@ -33,6 +33,10 @@ public sealed class EfUnitOfWork(AppDbContext dbContext) : IUnitOfWork, IAsyncDi
         catch (DbUpdateException exception) when (PostgresErrorTranslator.TryTranslate(exception, out var translated))
         {
             throw translated;
+        }
+        catch (Exception exception) when (PostgresErrorTranslator.IsConcurrencyConflict(exception))
+        {
+            throw new ConcurrencyConflictException(inner: exception);
         }
     }
 
@@ -65,7 +69,7 @@ public sealed class EfUnitOfWork(AppDbContext dbContext) : IUnitOfWork, IAsyncDi
             await DisposeTransactionAsync();
         }
     }
-    
+
     public async ValueTask DisposeAsync()
     {
         if (_transaction is not null)

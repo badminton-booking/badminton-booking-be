@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 
 namespace be_rallyhubv2.infrastructure.services;
 
-public class GoogleTokenVerifier(IOptions<GoogleOptions> options, ILogger<GoogleTokenVerifier> logger): IGoogleTokenVerifier
+public class GoogleTokenVerifier(IOptions<GoogleOptions> options, ILogger<GoogleTokenVerifier> logger) : IGoogleTokenVerifier
 {
     public async Task<GoogleIdentity?> VerifyAsync(string idToken, CancellationToken cancellationToken)
     {
@@ -21,7 +21,7 @@ public class GoogleTokenVerifier(IOptions<GoogleOptions> options, ILogger<Google
             //Check signature cuar Google, hạn dùng và đúng ứng dụng của mình (audience)
             var payload = await GoogleJsonWebSignature.ValidateAsync(
                 idToken,
-                new GoogleJsonWebSignature.ValidationSettings{Audience = new[] {clientId}});
+                new GoogleJsonWebSignature.ValidationSettings { Audience = new[] { clientId } });
 
             return new GoogleIdentity(payload.Subject, payload.Email, payload.EmailVerified, payload.Name,
                 payload.Picture);

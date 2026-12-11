@@ -14,14 +14,14 @@ public sealed class CachingBehavior<TRequest, TResponse>(ICacheService cache)
         {
             return cached;
         }
-        
+
         var response = await next();
 
         if (response.IsSuccess)
         {
-            await cache.SetAsync(request.CacheKey, response, TimeSpan.FromMinutes(request.CacheMinutes) ,cancellationToken);
+            await cache.SetAsync(request.CacheKey, response, TimeSpan.FromMinutes(request.CacheMinutes), cancellationToken);
         }
-        
+
         return response;
     }
 }

@@ -9,9 +9,9 @@ public sealed class LoggingBehavior<TRequest, TResponse>(
     where TRequest : notnull
     where TResponse : Result
 {
-    
+
     private const int SlowThresholdMilliseconds = 3000;
-    
+
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
         var name = typeof(TRequest).Name;
@@ -22,7 +22,7 @@ public sealed class LoggingBehavior<TRequest, TResponse>(
         }
         else
         {
-            logger.LogInformation("Handling {Request} {@payload}", name, request); 
+            logger.LogInformation("Handling {Request} {@payload}", name, request);
         }
 
         var startedAt = timeProvider.GetTimestamp();
@@ -43,8 +43,8 @@ public sealed class LoggingBehavior<TRequest, TResponse>(
         {
             logger.LogWarning("Slow request {Request} took {Elapsed}ms", name, elapsed);
         }
-        
+
         return response;
-        
+
     }
 }

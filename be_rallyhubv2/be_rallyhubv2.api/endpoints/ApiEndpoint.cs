@@ -13,13 +13,13 @@ public abstract class ApiEndpoint
         => app.NewVersionedApi(name)
             .MapGroup("/api/v{version:apiVersion}/" + route)
             .HasApiVersion(1);
-    
+
     protected static IResult ToResponse(HttpContext context, Result result)
         => result.IsSuccess ? Results.NoContent() : ToProblem(context, result);
-    
+
     protected static IResult ToResponse<T>(HttpContext context, Result<T> result)
         => result.IsSuccess ? Results.Ok(result.Value) : ToProblem(context, result);
-    
+
     protected static IResult ToProblem(HttpContext context, Result result)
         => Results.Problem(ApiProblem.FromError(context, result.Errors[0]));
 }

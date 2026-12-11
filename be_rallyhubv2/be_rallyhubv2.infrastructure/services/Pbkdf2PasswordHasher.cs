@@ -11,9 +11,9 @@ public sealed class Pbkdf2PasswordHasher(IOptions<PasswordHashingOptions> option
     private const string Prefix = "PBKDF2-SHA256";
     private const int SaltSize = 16;
     private const int HashSize = 32;
-    
+
     private readonly PasswordHashingOptions _options = options.Value;
-    
+
     public string Hash(string password)
     {
         var salt = RandomNumberGenerator.GetBytes(SaltSize);
@@ -32,16 +32,16 @@ public sealed class Pbkdf2PasswordHasher(IOptions<PasswordHashingOptions> option
         {
             var salt = Convert.FromBase64String(parts[2]);
             var expected = Convert.FromBase64String(parts[3]);
-            var actual =  Derive(password, salt, iterations, expected.Length);
-            
+            var actual = Derive(password, salt, iterations, expected.Length);
+
             return CryptographicOperations.FixedTimeEquals(actual, expected);
         }
-        catch(Exception)
+        catch (Exception)
         {
             return false;
         }
     }
-    
+
     private byte[] Derive(string password, byte[] salt, int iterations, int length)
     => Rfc2898DeriveBytes.Pbkdf2(password + _options.Pepper, salt, iterations, HashAlgorithmName.SHA256, length);
 }

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace be_rallyhubv2.infrastructure.persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options): DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
@@ -18,8 +18,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options): DbContext(opt
     public DbSet<OwnerRequest> OwnerRequests => Set<OwnerRequest>();
     public DbSet<OwnerProfile> OwnerProfiles => Set<OwnerProfile>();
     public DbSet<UserBankAccount> UserBankAccounts => Set<UserBankAccount>();
-    
-    
+
+
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<FacilityImage> FacilityImages => Set<FacilityImage>();
     public DbSet<ScheduleTemplate> ScheduleTemplates => Set<ScheduleTemplate>();
@@ -30,34 +30,34 @@ public class AppDbContext(DbContextOptions<AppDbContext> options): DbContext(opt
     public DbSet<CourtSlotGroupItem> CourtSlotGroupItems => Set<CourtSlotGroupItem>();
     public DbSet<CourtPriceOverride> CourtPriceOverrides => Set<CourtPriceOverride>();
     public DbSet<FacilityStaff> FacilityStaffs => Set<FacilityStaff>();
-    
-    
+
+
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<BookingDetail> BookingDetails => Set<BookingDetail>();
-    
-    
+
+
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<CampaignCode> CampaignCodes => Set<CampaignCode>();
     public DbSet<CampaignTarget> CampaignTargets => Set<CampaignTarget>();
-    
-    
+
+
     public DbSet<OwnerPaymentAccount> OwnerPaymentAccounts => Set<OwnerPaymentAccount>();
     public DbSet<BankTransaction> BankTransactions => Set<BankTransaction>();
     public DbSet<Commission> Commissions => Set<Commission>();
     public DbSet<CommissionSettlement> CommissionSettlements => Set<CommissionSettlement>();
-    
-    
+
+
     public DbSet<Feedback> Feedbacks => Set<Feedback>();
     public DbSet<FeedbackReply> FeedbackReplies => Set<FeedbackReply>();
-    
-    
+
+
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<ReportMessage> ReportMessages => Set<ReportMessage>();
-    
-    
+
+
     public DbSet<FavoriteFacility> FavoriteFacilities => Set<FavoriteFacility>();
-    
-    
+
+
     public DbSet<Config> Configs => Set<Config>();
     public DbSet<Notification> Notifications => Set<Notification>();
 
@@ -87,7 +87,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options): DbContext(opt
          * - GiST: cái bài toán cồng lấn, hình học, khoảng, overrlap trên khoảng gì đó
          */
         modelBuilder.HasPostgresExtension("btree_gist");
-        
+
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))

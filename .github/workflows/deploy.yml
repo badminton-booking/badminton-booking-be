@@ -48,7 +48,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
-      - run: dotnet tool install --global dotnet-ef --version 8.0.11
+      - run: dotnet tool restore
       - run: dotnet restore "$API"
 
       # Migration chạy TRƯỚC khi deploy code mới: bảng phải sẵn sàng khi app khởi động
@@ -89,12 +89,12 @@ jobs:
     if: ${{ needs.release.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-  
+
     # Chỉ job này được ghi vào repo (tạo release/tag);
     # các job khác vẫn chỉ đọc
     permissions:
       contents: write
-  
+
     steps:
       - name: Cập nhật release "dev" (chỉ giữ 1 release, ghi đè mỗi lần deploy)
         env:
@@ -103,15 +103,15 @@ jobs:
           SHA: ${{ github.sha }}
           APP_URL: ${{ needs.release.outputs.app_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-  
+
         run: |
           gh release delete dev --repo "$REPO" --cleanup-tag --yes || true
-  
+
           NOTES="$(printf 'Swagger: %s/swagger\nCommit: %s\nLượt chạy: %s' \
             "${APP_URL%/}" \
             "${SHA:0:7}" \
             "$RUN_URL")"
-  
+
           gh release create dev --repo "$REPO" --target "$SHA" --prerelease \
             --title "Dev (${SHA:0:7})" \
             --notes "$NOTES"

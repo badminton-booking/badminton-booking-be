@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace be_rallyhubv2.infrastructure.persistence.repositories;
 
-public sealed class PermissionRepository(AppDbContext db): IPermissionRepository
+public sealed class PermissionRepository(AppDbContext db) : IPermissionRepository
 {
     public async Task<IReadOnlyList<string>> GetCodeByUserIdAsync(Guid userId, CancellationToken cancellationToken)
         => await db.UserRoles
@@ -25,5 +25,5 @@ public sealed class PermissionRepository(AppDbContext db): IPermissionRepository
         .Distinct()
         .OrderBy(x => x)
         .ToListAsync(cancellationToken);
-        
+
 }

@@ -6,7 +6,7 @@ public static class VietnamTime
 
     public static DateOnly ToDay(TimeProvider timeProvider)
         => DateOnly.FromDateTime(timeProvider.GetUtcNow().ToOffset(OffSet).DateTime);
-    
+
     public static DateTimeOffset ToUtc(DateOnly date, TimeOnly time)
         => new DateTimeOffset(date.ToDateTime(time), OffSet).ToUniversalTime();
 }

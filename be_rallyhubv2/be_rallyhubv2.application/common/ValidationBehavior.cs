@@ -13,10 +13,10 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
         var validatorList = validators.ToArray();
         if (validatorList.Length == 0)
             return await next();
-        
+
         var context = new ValidationContext<TRequest>(request);
         var result = await Task.WhenAll(validatorList.Select(validator => validator.ValidateAsync(context, cancellationToken)));
-        
+
         var failures = result
             .SelectMany(x => x.Errors)
             .Where(x => x != null)
@@ -26,7 +26,7 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
         {
             throw new ValidationException(failures);
         }
-        
+
         return await next();
     }
 }
