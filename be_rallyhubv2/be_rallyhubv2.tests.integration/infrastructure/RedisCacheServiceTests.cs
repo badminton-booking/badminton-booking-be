@@ -1,5 +1,7 @@
 ﻿using be_rallyhubv2.application.common;
+using be_rallyhubv2.infrastructure;
 using be_rallyhubv2.infrastructure.services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.Redis;
 
@@ -16,6 +18,9 @@ public sealed class RedisFixture : IAsyncLifetime
         await _container.StartAsync();
 
         var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());   // AddValidatedOptions cần IConfiguration
+        services.AddRedis(_container.GetConnectionString());
+        Services = services.BuildServiceProvider();
         services.AddStackExchangeRedisCache(options => options.Configuration = _container.GetConnectionString());
         services.AddSingleton<ICacheService, RedisCacheService>();
         Services = services.BuildServiceProvider();

@@ -5,10 +5,15 @@ using be_rallyhubv2.infrastructure.persistence;
 using be_rallyhubv2.infrastructure.persistence.repositories;
 using be_rallyhubv2.infrastructure.persistence.seeding;
 using be_rallyhubv2.infrastructure.services;
+using Google.Apis.Logging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using StackExchange.Redis;
 
 namespace be_rallyhubv2.infrastructure;
 
@@ -25,18 +30,12 @@ public static class DependencyInjection
         var redisConnectionString = configuration.GetConnectionString("Redis")
                                     ?? throw new InvalidOperationException("Thiếu cấu hình ConnectionStrings.Redis");
 
-        services.AddStackExchangeRedisCache(options =>
-        {
-            options.Configuration = redisConnectionString;
-            options.InstanceName = "rallyhub:";
-        });
 
-        services.TryAddSingleton(TimeProvider.System);
+        services.AddRedis(redisConnectionString);
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IFileStorage, CloudinaryFileStorage>();
-        services.AddSingleton<ICacheService, RedisCacheService>();
         services.AddOptions<GoogleOptions>().BindConfiguration(GoogleOptions.SectionName);
         services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
 
@@ -90,4 +89,42 @@ public static class DependencyInjection
             .BindConfiguration(sectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+
+    //Redis: một multiplexer dùng chung + bộ ngắt
+    public static IServiceCollection AddRedis(this IServiceCollection services, string connectionString)
+    {
+        services.AddLogging();
+        services.AddValidatedOptions<RedisOptions>(RedisOptions.SectionName);
+        services.TryAddSingleton(TimeProvider.System);
+
+        services.AddSingleton<IConnectionMultiplexer>(x =>
+        {
+            var o = x.GetRequiredService<IOptions<RedisOptions>>().Value;
+            var config = ConfigurationOptions.Parse(connectionString);
+            config.AbortOnConnectFail = false;
+            config.BacklogPolicy = BacklogPolicy.FailFast;
+            config.ConnectTimeout = o.ConnectTimeoutMs;
+            config.AsyncTimeout = o.OperationTimeoutMs;
+            config.SyncTimeout = o.OperationTimeoutMs;
+
+            var log = x.GetRequiredService<ILogger<RedisGuard>>();
+            var mux = ConnectionMultiplexer.Connect(config);
+            mux.ConnectionFailed += (_, e) =>//khi mất kết nối thì chạy hàm này 
+                log.LogWarning(e.Exception, "Redis connection failed: {FailureType} {Endpoint}", e.FailureType,
+                    e.EndPoint);
+            mux.ConnectionRestored += (_, e) =>//khi kết nói được thì chạy hàm này 
+                log.LogWarning("Redis connection restored: {Endpoint}", e.EndPoint);
+            return mux;
+        });
+
+        services.AddStackExchangeRedisCache(options => options.InstanceName = "rallyhub:");
+        services.AddOptions<RedisCacheOptions>()
+            .Configure<IServiceProvider>((options, x) =>
+                options.ConnectionMultiplexerFactory =
+                    () => Task.FromResult(x.GetRequiredService<IConnectionMultiplexer>()));
+
+        services.AddSingleton<RedisGuard>();
+        services.AddSingleton<ICacheService, RedisCacheService>();
+        return services;
+    }
 }

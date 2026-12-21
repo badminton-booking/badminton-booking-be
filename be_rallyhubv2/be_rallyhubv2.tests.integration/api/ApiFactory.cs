@@ -8,20 +8,20 @@ namespace be_rallyhubv2.tests.integration.api;
 // Chạy API thật trong bộ nhớ, dùng PostgreSQL và Redis thật trong Docker.
 public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder().WithImage("postgres:16-alpine").Build();
-    private readonly RedisContainer _redis = new RedisBuilder().WithImage("redis:7").Build();
+    protected readonly PostgreSqlContainer Postgres = new PostgreSqlBuilder().WithImage("postgres:16-alpine").Build();
+    protected readonly RedisContainer Redis = new RedisBuilder().WithImage("redis:7").Build();
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
-        await _redis.StartAsync();
+        await Postgres.StartAsync();
+        await Redis.StartAsync();
     }
 
     async Task IAsyncLifetime.DisposeAsync()
     {
         await base.DisposeAsync();
-        await _postgres.DisposeAsync();
-        await _redis.DisposeAsync();
+        await Postgres.DisposeAsync();
+        await Redis.DisposeAsync();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -35,8 +35,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected virtual Dictionary<string, string> Settings() => new()
     {
         ["Cors:AllowedOrigins:0"] = "http://localhost:3000",
-        ["ConnectionStrings:Postgres"] = _postgres.GetConnectionString(),
-        ["ConnectionStrings:Redis"] = _redis.GetConnectionString(),
+        ["ConnectionStrings:Postgres"] = Postgres.GetConnectionString(),
+        ["ConnectionStrings:Redis"] = Redis.GetConnectionString(),
         ["Jwt:Issuer"] = "rallyhub-test",
         ["Jwt:Audience"] = "rallyhub-test-clients",
         ["Jwt:SigningKey"] = "test-signing-key-test-signing-key-123456",
