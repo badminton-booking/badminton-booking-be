@@ -18,8 +18,8 @@ var postgres = builder.Configuration.GetConnectionString("Postgres")
                ?? throw new InvalidOperationException("Thiếu cấu hình ConnectionStrings:Postgres");
 
 builder.Services
-    .AddApplication()
-    .AddInfrastructure(builder.Configuration)
+    .AddApplication()//đăng ký các DI của Application
+    .AddInfrastructure(builder.Configuration)//đăng ký DI cho Infrastrcuture
     .AddPersistence(postgres)
     .AddApiFoundation()
     .AddApiSecurity(builder.Configuration);

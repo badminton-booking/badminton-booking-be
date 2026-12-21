@@ -8,14 +8,14 @@ namespace be_rallyhubv2.application.features.platform;
 
 public sealed record ListPlatformConfigsQuery(PaginationRequest Pagination, string? Search) : IQuery<PagedResult<PlatformConfigResponse>>;
 
-public sealed class ListPlatformConfigsValidator : AbstractValidator<ListPlatformConfigsQuery>
+public sealed class ListPlatformConfigsValidator : AbstractValidator<ListPlatformConfigsQuery>//sử dụng thư viện FluentValidation để định nghĩa các quy tắc kiểm tra 
 {
     public ListPlatformConfigsValidator()
     {
         RuleFor(x => x.Search)
             .MaximumLength(100).WithErrorCode(PlatformErrors.SearchTooLong.Code);
     }
-}
+}// việc tạch validation input được tách biệt tahy vì xử lý trong handler
 
 public sealed class ListPlatformConfigsHandler(IConfigRepository configs) : IQueryHandler<ListPlatformConfigsQuery, PagedResult<PlatformConfigResponse>>
 {

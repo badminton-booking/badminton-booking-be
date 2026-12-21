@@ -5,8 +5,8 @@ namespace be_rallyhubv2.application.features.identity;
 
 public interface IPermissionService
 {
-    Task<IReadOnlyList<string>> GetPermissionsAsync(Guid userId, CancellationToken cancellationToken);
-    Task<bool> HasPermissionAsync(Guid userId, string permissionCode, CancellationToken cancellationToken);
+    Task<IReadOnlyList<string>> GetPermissionsAsync(Guid userId, CancellationToken cancellationToken);//lấy danh sách permission của user
+    Task<bool> HasPermissionAsync(Guid userId, string permissionCode, CancellationToken cancellationToken);//ktra user có quyền permiss cụ thể hay k
 }
 
 public sealed class PermissionService(IPermissionRepository repository, ICacheService cache) : IPermissionService

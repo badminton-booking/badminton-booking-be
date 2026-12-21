@@ -7,6 +7,7 @@ namespace be_rallyhubv2.infrastructure.persistence.seeding;
 
 public sealed class ReferenceDataSeeder(AppDbContext db)
 {
+    //logic đưa dữ liệu vào database
     public async Task SeedAsync(CancellationToken cancellationToken)
     {
         var roles = await db.Set<Role>().ToDictionaryAsync(role => role.RoleKey, cancellationToken);
@@ -22,7 +23,7 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
 
             db.Add(role);
             roles[key] = role;
-        }
+        }//thêm các roles còn thiếu vào 
 
         var permissions = await db.Set<Permission>().ToDictionaryAsync(permission => permission.Code, cancellationToken);
         foreach (var (code, description) in ReferenceData.Permissions)
@@ -36,7 +37,7 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
             };
             db.Add(permission);
             permissions[code] = permission;
-        }
+        }//thêm các permission còn thiếu
 
         var existingLinks = (await db.Set<RolePermission>()
                 .Select(link => new { link.RoleId, link.PermissionId })
@@ -53,7 +54,7 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
 
                 db.Add(new RolePermission { RoleId = link.RoleId, PermissionId = link.PermissionId });
             }
-        }
+        }//tạo lại sự liên kết giữa permission và role
 
         var existingKeys = await db.Set<Config>()
             .Where(x => x.Scope == ConfigScope.Platform)
@@ -65,17 +66,18 @@ public sealed class ReferenceDataSeeder(AppDbContext db)
             if (existingKeys.Contains(key)) continue;
 
             db.Add(new Config { Scope = ConfigScope.Platform, Key = key, Value = value });
-        }
+        }//thêm cấu hình mặc định hệ thống còn thiếu
 
-        await db.SaveChangesAsync(cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);//lưu các thay đổi xuống databse
 
     }
-
+//hiện tại seeder này chỉ bổ sung dữ liệu thiếu, còn việc nếu xóa permission đi thi nó k cập nhật hay việc gỡ các role-permission cũ vẫn chưa cập nhật
 
 }
 
 public static class ReferenceData
 {
+    //khai báo dữ liệu nền
     public static readonly IReadOnlyList<(RoleKey Key, string Name)> Roles = new[]
     {
         (RoleKey.Customer, "Khách hàng"),
@@ -112,7 +114,7 @@ public static class ReferenceData
                 PermissionCodes.BookingCreate,
                 PermissionCodes.FeedbackCreate,
                 PermissionCodes.OwnerRequestCreate,
-            ],
+            ],//khai báo những dữ liệu mạc định permission được khai báo
             [RoleKey.Owner] =
             [
                 PermissionCodes.FacilityManage,

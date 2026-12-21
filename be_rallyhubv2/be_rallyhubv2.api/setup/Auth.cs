@@ -16,7 +16,8 @@ public static class JwtCookieAuthentication
 {
     public static IServiceCollection AddJwtCookieAuthentication(this IServiceCollection services)
     {
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();//đăng ksy JWT Beaver làm AuthenticationScheme mặc định
+        //đăng ký header biết cách xác thực JWT
 
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
@@ -43,7 +44,7 @@ public static class JwtCookieAuthentication
         services.AddAuthorization();
         return services;
     }
-}
+}//cấu hình xác thực JWT lấy từ Cookie
 
 public static class AuthCookieNames
 {
@@ -51,7 +52,7 @@ public static class AuthCookieNames
     public const string RefreshToken = "refresh_token";
 
     public const string RefreshTokenPath = "/api/v1/auth";
-}
+}//định nghĩa tên các Cookie
 
 public sealed class AuthCookieService(IHostEnvironment environment)
 {
@@ -70,15 +71,16 @@ public sealed class AuthCookieService(IHostEnvironment environment)
 
     private CookieOptions Options(string path, TimeSpan? maxAge) => new()
     {
-        HttpOnly = true,
+        HttpOnly = true,//bảo vệ giúp js k đọc trực tiếp được
         Secure = !environment.IsDevelopment(),
         SameSite = SameSiteMode.Lax,
         Path = path,
-        MaxAge = maxAge
+        MaxAge = maxAge//quy định thời gian tồn tại cảu cookie
     };
-}
+}//tạo và xáo các phiên cookie đăng nhập
+//sau khi ng dùng đăng nhập thành công thì hệ thống gửi về trong response 2 mã là asscess và refresh
 
-public sealed record PermissionRequirement(string Permission) : IAuthorizationRequirement;
+public sealed record PermissionRequirement(string Permission) : IAuthorizationRequirement;//biểu diễn quền mà api yêu cầu
 
 public sealed class PermissionAuthorizationHandler(IPermissionService permissions, ICurrentUser currentUser)
     : AuthorizationHandler<PermissionRequirement>
@@ -91,16 +93,16 @@ public sealed class PermissionAuthorizationHandler(IPermissionService permission
         if (await permissions.HasPermissionAsync(userId, requirement.Permission, CancellationToken.None))
             context.Succeed(requirement);
     }
-}
+}//ktra ng dùng có quyền đó hay k
 
 public static class PermissionEndpointExtensions
 {
     public static TBuilder RequirePermission<TBuilder>(this TBuilder builder, string permission)
         where TBuilder : IEndpointConventionBuilder
         => builder.RequireAuthorization(policy => policy
-                        .RequireAuthenticatedUser()
-                        .AddRequirements(new PermissionRequirement(permission)));
-}
+            .RequireAuthenticatedUser() //yêu cầu ng dùng phải được xác thực
+            .AddRequirements(new PermissionRequirement(permission))); //ng dùng phải đáp ứng được ;
+}//cung cấp method requiredPermission()
 
 public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
@@ -109,4 +111,5 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     public bool IsAuthenticated => User?.Identity?.IsAuthenticated ?? false;
     public Guid? UserId
         => Guid.TryParse(User?.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) ? id : null;
-}
+}//lấy thông tin của user hiện tại
+

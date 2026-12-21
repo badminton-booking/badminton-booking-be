@@ -2,7 +2,13 @@
 
 public static class PermissionCodes
 {
+    //danh sách định danh các quyền mà hệ thống sử dụng
     public const string BookingCreate = "booking.create";
+    //chỉ định nghĩa tên của một quyền
+    //Chứ chưa gán quyền, chưa thêm permission vào database
+    //gán permission cho customer
+    //ktra ng dùng có permission
+    // => những công việc đó sẽ thuộc 1 thành phần khác triển khai
     public const string FeedbackCreate = "feedback.create";
     public const string OwnerRequestCreate = "owner_request.create";
 
