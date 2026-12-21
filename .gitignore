@@ -476,6 +476,7 @@ $RECYCLE.BIN/
 .env
 .claude/
 .agents/
+.codex/
 .template-tests/
 http-client.private.env.json
 
