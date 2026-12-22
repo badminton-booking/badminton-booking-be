@@ -26,4 +26,8 @@ public static class PermissionCodes
     public const string ReportHandle = "report.handle";
     public const string FinanceManage = "finance.manage";
     public const string SystemConfigManage = "system_config.manage";
+    
+    //favorite-facility
+    public const string FavoriteFacilityManage = "favorite_facility.manage";
+    
 }
