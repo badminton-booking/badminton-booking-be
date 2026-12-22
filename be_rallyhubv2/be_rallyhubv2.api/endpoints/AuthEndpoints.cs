@@ -39,6 +39,13 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
             .Produces<UserInfoResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
+        group.MapPost("register", Register)
+            .RequireRateLimiting(RateLimitPolicies.Auth)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
     }
 
     private static async Task<IResult> Login(LoginRequest body, ISender sender,
@@ -102,5 +109,12 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
             tokens.RefreshTokenLifeTime);
 
         return Results.Ok(result.Value.User);
+    }
+
+    private static async Task<IResult> Register(ISender sender, RegisterRequest request, HttpContext context, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new RegisterCommand(request.Email, request.Password, request.FullName), cancellationToken);
+
+        return ToResponse(context, result);
     }
 }

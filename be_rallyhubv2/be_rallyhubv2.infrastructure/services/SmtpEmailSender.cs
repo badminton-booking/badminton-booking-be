@@ -16,9 +16,15 @@ public sealed class SmtpEmailSender(IOptions<MailOptions> options) : IEmailSende
         var email = BuildMessage(message);
 
         using var client = new SmtpClient();
+        client.Timeout = 10_000;
 
         var socketOptions = _options.UseSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None;
         await client.ConnectAsync(_options.Host, _options.Port, socketOptions, cancellationToken);
+
+        if (!string.IsNullOrEmpty(_options.UserName))
+        {
+            await client.AuthenticateAsync(_options.UserName, _options.Password, cancellationToken);
+        }
 
         await client.SendAsync(email, cancellationToken);
         await client.DisconnectAsync(true, cancellationToken);

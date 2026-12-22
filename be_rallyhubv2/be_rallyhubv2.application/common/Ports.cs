@@ -52,3 +52,16 @@ public interface ITokenService
     string CreateRefreshToken();
     string HashToken(string token);
 }
+
+public enum IssueOutcome
+{
+    Issued,
+    Denied
+}
+public interface IVerificationCodeStore
+{
+    Task EnsureAvailableAsync(CancellationToken cancellationToken);
+    Task<IssueOutcome> IssueAsync(string email, string codeHash, CancellationToken cancellationToken);
+}
+
+public sealed class VerificationStoreUnavailableException(string message, Exception? inner = null) : Exception(message, inner);
