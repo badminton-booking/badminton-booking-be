@@ -54,8 +54,10 @@ internal sealed class FakeVerificationCodeStore : IVerificationCodeStore
     public Task<IssueOutcome> IssueAsync(string email, string codeHash, CancellationToken cancellationToken)
     {
         Issued.Add((email, codeHash));
-        return Task.FromResult(IssueOutcome.Issued);
+        return Task.FromResult(IssueResult);
     }
+
+    public IssueOutcome IssueResult { get; set; } = IssueOutcome.Issued;
 
     public CodeAttemptOutcome AttemptResult { get; set; } = CodeAttemptOutcome.Verified;
     public List<(string Email, string CodeHash, bool PasswordOk)> Attempts { get; } = [];

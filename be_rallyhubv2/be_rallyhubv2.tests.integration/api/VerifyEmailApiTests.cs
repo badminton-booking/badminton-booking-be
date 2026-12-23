@@ -22,7 +22,7 @@ public sealed class TimedRegisterApiFactory : RegisterApiFactory
     }
 }
 
-// Các ca cần gửi lại mã (một phần T24, T27, T28, T29, T30): bổ sung khi có resend-verification
+// Các ca cần gửi lại mã nằm ở ResendVerificationApiTests
 public class VerifyEmailApiTests(RegisterApiFactory factory) : IClassFixture<RegisterApiFactory>
 {
     private const string Password = "caulong123";
