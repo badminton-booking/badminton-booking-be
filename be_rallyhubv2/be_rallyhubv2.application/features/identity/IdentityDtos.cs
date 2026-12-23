@@ -9,6 +9,7 @@ public sealed record RegisterRequest(string Email, string Password, string FullN
 
 public sealed record VerifyEmailRequest(string Email, string Password, string Code);
 
+public sealed record ResendVerificationRequest(string Email);
 // Dữ liệu trả về
 public sealed record UserInfoResponse(
     Guid Id,
