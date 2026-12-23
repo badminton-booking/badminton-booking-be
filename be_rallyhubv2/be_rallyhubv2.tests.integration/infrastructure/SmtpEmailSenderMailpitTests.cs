@@ -52,3 +52,44 @@ public class SmtpEmailSenderMailpitTests(MailpitFixture fixture) : IClassFixture
         Assert.Equal("no-reply@rallyhub.test", delivered.GetProperty("From").GetProperty("Address").GetString());
     }
 }
+
+public class SmtpEmailSenderAuthTests
+{
+    [Fact, Trait("Spec", "TDD-IDENTITY-001/T35")]
+    public async Task Signs_in_only_when_a_user_name_is_configured()
+    {
+        await using var mailpit = new ContainerBuilder()
+            .WithImage("axllent/mailpit:latest")
+            .WithEnvironment("MP_SMTP_AUTH", "user:pass")
+            .WithEnvironment("MP_SMTP_AUTH_ALLOW_INSECURE", "1")
+            .WithPortBinding(1025, true)
+            .WithPortBinding(8025, true)
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request.ForPort(8025)))
+            .Build();
+        await mailpit.StartAsync();
+
+        SmtpEmailSender Sender(string userName, string password) => new(Options.Create(new MailOptions
+        {
+            Host = mailpit.Hostname,
+            Port = mailpit.GetMappedPublicPort(1025),
+            UseSsl = false,
+            FromAddress = "no-reply@rallyhub.test",
+            DisplayName = "RallyHub",
+            UserName = userName,
+            Password = password
+        }));
+        var message = new EmailMessage("customer@example.com", "Ma xac thuc", "<p>123456</p>");
+        using var http = new HttpClient { BaseAddress = new Uri($"http://{mailpit.Hostname}:{mailpit.GetMappedPublicPort(8025)}") };
+        async Task<int> DeliveredAsync()
+        {
+            using var document = JsonDocument.Parse(await http.GetStringAsync("/api/v1/messages"));
+            return document.RootElement.GetProperty("messages").GetArrayLength();
+        }
+
+        await Assert.ThrowsAnyAsync<Exception>(() => Sender("", "").SendAsync(message, default));
+        Assert.Equal(0, await DeliveredAsync());
+
+        await Sender("user", "pass").SendAsync(message, default);
+        Assert.Equal(1, await DeliveredAsync());
+    }
+}

@@ -5,6 +5,11 @@ public sealed record LoginRequest(string Email, string Password);
 
 public sealed record GoogleLoginRequest(string IdToken);
 
+public sealed record RegisterRequest(string Email, string Password, string FullName);
+
+public sealed record VerifyEmailRequest(string Email, string Password, string Code);
+
+public sealed record ResendVerificationRequest(string Email);
 // Dữ liệu trả về
 public sealed record UserInfoResponse(
     Guid Id,
