@@ -31,6 +31,29 @@ public sealed class RedisVerificationCodeStore(IConnectionMultiplexer redis, Red
           return 'Issued'                                                                                                                           
           """;
 
+    private const string AttemptScript = """                                                                                                                              
+          local key, now = KEYS[1], tonumber(ARGV[1])                                                                                                                       
+                                                                                                                                                                            
+          if redis.call('EXISTS', key) == 0 then return 'NoCode' end                                                                                                        
+                                                                                                                                                                            
+          local state = redis.call('HGET', key, 'state')                                                                                                                    
+          if state == 'used' then return 'AlreadyUsed' end                                                                                                                  
+                                                                                                                                                                            
+          if ARGV[3] ~= '1' or redis.call('HGET', key, 'hash') ~= ARGV[2] then                                                                                              
+              if redis.call('HINCRBY', key, 'attempts', 1) >= tonumber(ARGV[4]) then                                                                                        
+                  redis.call('HSET', key, 'state', 'cancelled')                                                                                                             
+              end                                                                                                                                                           
+              return 'Wrong'                                                                                                                                                
+          end                                                                                                                                                               
+                                                                                                                                                                            
+          if state == 'cancelled' or now - tonumber(redis.call('HGET', key, 'sentAt')) > tonumber(ARGV[5]) then                                                             
+              return 'Expired'                                                                                                                                              
+          end                                                                                                                                                               
+                                                                                                                                                                            
+          redis.call('HSET', key, 'state', 'used')                                                                                                                          
+          return 'Verified'                                                                                                                                                 
+          """;
+
     public async Task<IssueOutcome> IssueAsync(string email, string codeHash, CancellationToken cancellationToken)
     {
         RedisKey[] keys = [$"rallyhub:verify:{email}"];
@@ -55,6 +78,32 @@ public sealed class RedisVerificationCodeStore(IConnectionMultiplexer redis, Red
             throw new VerificationStoreUnavailableException("Redis is unavailable", e);
         }
     }
+
+    public async Task<CodeAttemptOutcome> AttemptAsync(string email, string codeHash, bool passwordOk, CancellationToken cancellationToken)
+    {
+        RedisKey[] keys = [$"rallyhub:verify:{email}"];
+        RedisValue[] args =
+        [
+            timeProvider.GetUtcNow().ToUnixTimeMilliseconds(), // ARGV[1]                                                                                                  
+              codeHash,                                          // ARGV[2]                                                                                                  
+              passwordOk,                                        // ARGV[3]: '1' hoặc '0'                                                                                    
+              VerificationCodeSender.MaxAttempts,                // ARGV[4]                                                                                                  
+              VerificationCodeSender.CodeLifetimeMs              // ARGV[5]                                                                                                  
+        ];
+
+        try
+        {
+            var result = await guard.ExecuteAsync(
+                x => redis.GetDatabase().ScriptEvaluateAsync(AttemptScript, keys, args), cancellationToken);
+
+            return Enum.Parse<CodeAttemptOutcome>((string)result!);
+        }
+        catch (RedisUnavailableException e)
+        {
+            throw new VerificationStoreUnavailableException("Redis is unavailable", e);
+        }
+    }
+
     public async Task EnsureAvailableAsync(CancellationToken cancellationToken)
     {
         try

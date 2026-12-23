@@ -58,10 +58,21 @@ public enum IssueOutcome
     Issued,
     Denied
 }
+
+public enum CodeAttemptOutcome
+{
+    Verified,
+    Wrong,
+    Expired,
+    NoCode,
+    AlreadyUsed
+}
 public interface IVerificationCodeStore
 {
     Task EnsureAvailableAsync(CancellationToken cancellationToken);
     Task<IssueOutcome> IssueAsync(string email, string codeHash, CancellationToken cancellationToken);
+    Task<CodeAttemptOutcome> AttemptAsync(string email, string codeHash, bool passwordOk, CancellationToken cancellationToken);
+
 }
 
 public sealed class VerificationStoreUnavailableException(string message, Exception? inner = null) : Exception(message, inner);

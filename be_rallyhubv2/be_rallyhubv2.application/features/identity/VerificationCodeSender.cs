@@ -9,6 +9,9 @@ public sealed class VerificationCodeSender(IPostCommitActionQueue queue, ITokenS
     public const int ResendIntervalMs = 60_000;
     public const int MaxSends = 10;
     public const int SendWindowMs = 86_400_000; //24h
+    public const int MaxAttempts = 5;
+    public const int CodeLifetimeMs = 900_000;
+
     public void SendAfterCommit(string email)
     {
         queue.Enqueue(async ct =>

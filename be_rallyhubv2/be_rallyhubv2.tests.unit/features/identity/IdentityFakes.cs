@@ -56,6 +56,10 @@ internal sealed class FakeVerificationCodeStore : IVerificationCodeStore
         Issued.Add((email, codeHash));
         return Task.FromResult(IssueOutcome.Issued);
     }
+
+    public Task<CodeAttemptOutcome> AttemptAsync(string email, string codeHash, bool passwordOk,
+        CancellationToken cancellationToken)
+        => Task.FromResult(CodeAttemptOutcome.Verified);
 }
 
 internal sealed class CapturingEmailSender : IEmailSender
