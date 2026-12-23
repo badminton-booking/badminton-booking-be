@@ -57,9 +57,55 @@ internal sealed class FakeVerificationCodeStore : IVerificationCodeStore
         return Task.FromResult(IssueOutcome.Issued);
     }
 
+    public CodeAttemptOutcome AttemptResult { get; set; } = CodeAttemptOutcome.Verified;
+    public List<(string Email, string CodeHash, bool PasswordOk)> Attempts { get; } = [];
+
     public Task<CodeAttemptOutcome> AttemptAsync(string email, string codeHash, bool passwordOk,
         CancellationToken cancellationToken)
-        => Task.FromResult(CodeAttemptOutcome.Verified);
+    {
+        Attempts.Add((email, codeHash, passwordOk));
+        return Task.FromResult(AttemptResult);
+    }
+}
+
+internal sealed class FakeRefreshTokenRepository : IRefreshTokenRepository
+{
+    public List<RefreshToken> Added { get; } = [];
+
+    public void Add(RefreshToken entity) => Added.Add(entity);
+
+    public Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<bool> TryRevokeAsync(Guid tokenId, DateTimeOffset now, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task RevokeFamilyAsync(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<RefreshToken?> GetByIdAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public void Remove(RefreshToken entity) => throw new NotSupportedException();
+}
+
+internal sealed class CountingPasswordHasher(IPasswordHasher inner) : IPasswordHasher
+{
+    public int HashCalls { get; private set; }
+    public int VerifyCalls { get; private set; }
+
+    public string Hash(string password)
+    {
+        HashCalls++;
+        return inner.Hash(password);
+    }
+
+    public bool Verify(string password, string passwordHash)
+    {
+        VerifyCalls++;
+        return inner.Verify(password, passwordHash);
+    }
+}
+
+internal sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => now;
 }
 
 internal sealed class CapturingEmailSender : IEmailSender
@@ -84,7 +130,7 @@ internal sealed class FakeTokenService : ITokenService
 
     public string HashToken(string token) => $"hash({token})";
 
-    public string CreateAccessToken(Guid userId, IEnumerable<string> roles) => throw new NotSupportedException();
+    public string CreateAccessToken(Guid userId, IEnumerable<string> roles) => "access";
 
-    public string CreateRefreshToken() => throw new NotSupportedException();
+    public string CreateRefreshToken() => "refresh";
 }

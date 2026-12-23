@@ -37,15 +37,86 @@ public sealed class VerificationStoreFixture : IAsyncLifetime
     }
 }
 
-// T13, T17, T18 và phần Attempt của T14, T15, T19, T20: bổ sung khi có AttemptAsync
 public class RedisVerificationCodeStoreTests(VerificationStoreFixture fixture) : IClassFixture<VerificationStoreFixture>
 {
     private static string NewEmail() => $"{Guid.NewGuid():N}@example.com";
 
     private Task<IssueOutcome> IssueAsync(string email, string hash) => fixture.Store.IssueAsync(email, hash, default);
 
+    private Task<CodeAttemptOutcome> AttemptAsync(string email, string hash, bool passwordOk = true)
+        => fixture.Store.AttemptAsync(email, hash, passwordOk, default);
+
     private async Task<string?> FieldAsync(string email, string field)
         => await fixture.Redis.HashGetAsync($"rallyhub:verify:{email}", field);
+
+    [Theory, Trait("Spec", "TDD-IDENTITY-001/T13")]
+    [InlineData(14, "code-a", CodeAttemptOutcome.Verified)]
+    [InlineData(15, "code-a", CodeAttemptOutcome.Verified)]
+    [InlineData(16, "code-a", CodeAttemptOutcome.Expired)]
+    [InlineData(16, "wrong", CodeAttemptOutcome.Wrong)]
+    public async Task A_code_lives_for_15_minutes(int minutes, string hash, CodeAttemptOutcome expected)
+    {
+        var email = NewEmail();
+        await IssueAsync(email, "code-a");
+        fixture.Time.Advance(TimeSpan.FromMinutes(minutes));
+
+        Assert.Equal(expected, await AttemptAsync(email, hash));
+    }
+
+    [Theory, Trait("Spec", "TDD-IDENTITY-001/T17")]
+    [InlineData(0)]
+    [InlineData(2)]
+    public async Task Five_wrong_attempts_cancel_the_code(int wrongPasswords)
+    {
+        var email = NewEmail();
+        await IssueAsync(email, "code-a");
+        for (var i = 0; i < 5; i++)
+        {
+            var passwordOk = i >= wrongPasswords;
+            var hash = passwordOk ? "wrong" : "code-a";
+            Assert.Equal(CodeAttemptOutcome.Wrong, await AttemptAsync(email, hash, passwordOk));
+        }
+
+        Assert.Equal(CodeAttemptOutcome.Expired, await AttemptAsync(email, "code-a"));
+
+        fixture.Time.Advance(TimeSpan.FromSeconds(60));
+        await IssueAsync(email, "code-b");
+        Assert.Equal(CodeAttemptOutcome.Verified, await AttemptAsync(email, "code-b"));
+    }
+
+    [Fact, Trait("Spec", "TDD-IDENTITY-001/T17")]
+    public async Task Four_wrong_attempts_do_not_cancel_the_code()
+    {
+        var email = NewEmail();
+        await IssueAsync(email, "code-a");
+        for (var i = 0; i < 4; i++) await AttemptAsync(email, "wrong");
+
+        Assert.Equal(CodeAttemptOutcome.Verified, await AttemptAsync(email, "code-a"));
+    }
+
+    [Fact, Trait("Spec", "TDD-IDENTITY-001/T18")]
+    public async Task Missing_and_used_codes_are_reported()
+    {
+        var email = NewEmail();
+        Assert.Equal(CodeAttemptOutcome.NoCode, await AttemptAsync(email, "code-a"));
+
+        await IssueAsync(email, "code-a");
+        Assert.Equal(CodeAttemptOutcome.Verified, await AttemptAsync(email, "code-a"));
+
+        Assert.Equal(CodeAttemptOutcome.AlreadyUsed, await AttemptAsync(email, "code-a"));
+    }
+
+    [Fact, Trait("Spec", "TDD-IDENTITY-001/T20")]
+    public async Task Twenty_simultaneous_attempts_verify_once()
+    {
+        var email = NewEmail();
+        await IssueAsync(email, "code-a");
+
+        var outcomes = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => AttemptAsync(email, "code-a")));
+
+        Assert.Single(outcomes, CodeAttemptOutcome.Verified);
+        Assert.Equal(19, outcomes.Count(outcome => outcome == CodeAttemptOutcome.AlreadyUsed));
+    }
 
     [Fact, Trait("Spec", "TDD-IDENTITY-001/T14")]
     public async Task A_new_code_replaces_the_old_one()
@@ -59,6 +130,8 @@ public class RedisVerificationCodeStoreTests(VerificationStoreFixture fixture) :
         Assert.Equal("code-b", await FieldAsync(email, "hash"));
         Assert.Equal("0", await FieldAsync(email, "attempts"));
         Assert.Equal("active", await FieldAsync(email, "state"));
+        Assert.Equal(CodeAttemptOutcome.Wrong, await AttemptAsync(email, "code-a"));
+        Assert.Equal(CodeAttemptOutcome.Verified, await AttemptAsync(email, "code-b"));
     }
 
     [Fact, Trait("Spec", "TDD-IDENTITY-001/T15")]
@@ -118,6 +191,7 @@ public class RedisVerificationCodeStoreTests(VerificationStoreFixture fixture) :
 
             await Assert.ThrowsAsync<VerificationStoreUnavailableException>(() => own.Store.EnsureAvailableAsync(default));
             await Assert.ThrowsAsync<VerificationStoreUnavailableException>(() => own.Store.IssueAsync(NewEmail(), "x", default));
+            await Assert.ThrowsAsync<VerificationStoreUnavailableException>(() => own.Store.AttemptAsync(NewEmail(), "x", true, default));
         }
         finally
         {

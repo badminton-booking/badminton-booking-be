@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace be_rallyhubv2.tests.integration.api;
 
-// Các phần của T22, T26, T29, T31, T33 cần verify-email / resend-verification: bổ sung khi có 2 API đó
+// Phần verify-email nằm ở VerifyEmailApiTests
 public class RegisterApiTests(RegisterApiFactory factory) : IClassFixture<RegisterApiFactory>
 {
     private const string Password = "caulong123";
@@ -199,6 +199,8 @@ public class RegisterApiTests(RegisterApiFactory factory) : IClassFixture<Regist
         await api.PauseRedisAsync();
         await AssertProblemAsync(await RegisterAsync(client, rejected), HttpStatusCode.InternalServerError, "Common.Unexpected");
         await AssertProblemAsync(await RegisterAsync(client, existing), HttpStatusCode.InternalServerError, "Common.Unexpected");
+        await AssertProblemAsync(await client.PostAsJsonAsync("/api/v1/auth/verify-email",
+            new { email = existing, password = Password, code = "123456" }), HttpStatusCode.InternalServerError, "Common.Unexpected");
         Assert.Null(await FindAsync(api, rejected));
         Assert.Equal(emailsBefore, api.Emails.Count);
 
@@ -223,6 +225,8 @@ public class RegisterApiTests(RegisterApiFactory factory) : IClassFixture<Regist
             Assert.Equal(HttpStatusCode.NoContent, (await RegisterAsync(client, NewEmail())).StatusCode);
 
         await AssertProblemAsync(await RegisterAsync(client, NewEmail()), HttpStatusCode.TooManyRequests, "Common.RateLimited");
+        await AssertProblemAsync(await client.PostAsJsonAsync("/api/v1/auth/verify-email",
+            new { email = NewEmail(), password = Password, code = "123456" }), HttpStatusCode.TooManyRequests, "Common.RateLimited");
     }
 
     // Factory riêng cho test làm hỏng hạ tầng hoặc đổi cấu hình; luôn dọn container
