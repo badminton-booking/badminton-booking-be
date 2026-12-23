@@ -55,6 +55,15 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
+        group.MapPost("resend-verification", ResendVerification)
+            .RequireRateLimiting(RateLimitPolicies.Auth)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
     }
 
     private static async Task<IResult> Login(LoginRequest body, ISender sender,
@@ -133,5 +142,10 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
         var result = await sender.Send(new VerifyEmailCommand(request.Email, request.Password, request.Code), cancellationToken);
 
         return SignIn(context, cookieService, result);
+    }
+
+    private static async Task<IResult> ResendVerification(ISender sender, VerifyEmailRequest request, HttpContext context, CancellationToken cancellationToken)
+    {
+        return ToResponse(context, await sender.Send(new ResendVerificationCommand(request.Email), cancellationToken));
     }
 }

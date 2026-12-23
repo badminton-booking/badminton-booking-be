@@ -30,19 +30,19 @@ public sealed class VerificationCodeSender(IPostCommitActionQueue queue, ITokenS
 
     public async Task<IssueOutcome> ResendAsync(string email, CancellationToken cancellationToken)
     {
-      var code = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6");
-      
-      var codeHash = tokenService.HashToken($"{email}:{code}");
-      
-      var outcome = await store.IssueAsync(email, codeHash, cancellationToken);
-      
-      if(outcome == IssueOutcome.Issued)
-          queue.Enqueue(ct => emailSender.SendAsync(BuildEmail(email, code), ct));
-      
-      return outcome;
-      
+        var code = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6");
+
+        var codeHash = tokenService.HashToken($"{email}:{code}");
+
+        var outcome = await store.IssueAsync(email, codeHash, cancellationToken);
+
+        if (outcome == IssueOutcome.Issued)
+            queue.Enqueue(ct => emailSender.SendAsync(BuildEmail(email, code), ct));
+
+        return outcome;
+
     }
-    
+
     private static EmailMessage BuildEmail(string email, string code) => new(
         email,
         "Mã xác thực tài khoản RallyHub",
