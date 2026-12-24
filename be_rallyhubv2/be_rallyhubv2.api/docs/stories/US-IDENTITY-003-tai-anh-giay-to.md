@@ -114,7 +114,7 @@ updated: 2026-12-25
 
 ## 10. Ngoài phạm vi
 
-- Xem lại ảnh đã tải bằng đường link có hạn 60 giây: thuộc US-IDENTITY-005, US-IDENTITY-007 dùng lại.
+- Xem lại ảnh đã tải bằng đường link có hạn 5 phút: thuộc US-IDENTITY-005, US-IDENTITY-007 dùng lại.
 - Gửi đơn, kiểm đủ ảnh, kiểm ảnh có thuộc người gửi đơn: US-IDENTITY-004.
 - Xóa ảnh, dọn ảnh thừa: US khác, chưa viết.
 - Đọc chữ trên giấy tờ, kiểm giấy tờ thật hay giả, kiểm ảnh có mờ không.
@@ -137,7 +137,7 @@ updated: 2026-12-25
 | D3 | Giới hạn số lần tải? | 20 ảnh mỗi người trong 24 giờ | 2026-12-25 |
 | D4 | Giấy tờ nào bắt buộc? | CCCD 2 mặt bắt buộc, giấy phép kinh doanh không bắt buộc. Kiểm khi gửi đơn (US-IDENTITY-004) | 2026-12-25 |
 | D5 | Nộp lại đơn có dùng ảnh cũ không? Giữ ảnh bao lâu? | Phải tải ảnh mới. Ảnh giữ cùng đơn, dọn ảnh thừa để US khác | 2026-12-25 |
-| D6 | Ảnh giấy tờ riêng tư thế nào? | Lưu riêng tư, chỉ người đã tải và admin có quyền duyệt xin được đường link xem, hạn 60 giây | 2026-12-25 |
+| D6 | Ảnh giấy tờ riêng tư thế nào? | Lưu riêng tư, chỉ người đã tải và admin có quyền duyệt xin được đường link xem, hạn 5 phút | 2026-12-25 |
 | D7 | Phần xem ảnh thuộc US nào? | US-IDENTITY-005. US này chỉ tải ảnh | 2026-12-25 |
 | D8 | 24 giờ của giới hạn 20 ảnh đếm thế nào? | Từ lần tải thành công đầu tiên, hết 24 giờ đếm lại từ 0 | 2026-12-25 |
 | D9 | Người đang có đơn chờ duyệt hoặc đã là chủ sân có tải ảnh được không? | Được. Chặn ở bước gửi đơn (US-IDENTITY-004) | 2026-12-25 |
@@ -147,3 +147,4 @@ updated: 2026-12-25
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-25 | kelangthang | Tạo mới |
+| 2 | 2026-12-25 | kelangthang | Đổi hạn link xem ảnh từ 60 giây thành 5 phút (mục 10, D6), theo D4 của US-IDENTITY-005. Không đổi chức năng tải ảnh |
