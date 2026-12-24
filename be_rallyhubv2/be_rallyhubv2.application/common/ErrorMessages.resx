@@ -33,5 +33,18 @@
     <data name="Platform.ValueRequired" xml:space="preserve"><value>Value is required.</value></data>
     <data name="Platform.ConfigNotFound" xml:space="preserve"><value>Configuration &quot;{0}&quot; does not exist.</value></data>
     <data name="Platform.ValueOutOfRange" xml:space="preserve"><value>Value must be between {0} and {1}.</value></data>
+    <data name="Identity.PasswordWeak" xml:space="preserve"><value>Password must be 8 to 128 characters long and contain at least one unaccented letter and one digit.</value></data>
+    <data name="Identity.FullNameInvalid" xml:space="preserve"><value>Please enter your full name, up to 150 characters.</value></data>
+    <data name="Identity.CodeRequestTooMany" xml:space="preserve"><value>You have requested codes too many times. Please try again later.</value></data>
+    <data name="Identity.VerificationFailed" xml:space="preserve"><value>The email, password or verification code is incorrect.</value></data>
+    <data name="Identity.VerificationCodeExpired" xml:space="preserve"><value>The verification code has expired. Please request a new code.</value></data>
+    <data name="Identity.EmailAlreadyVerified" xml:space="preserve"><value>This email is already verified. Please sign in.</value></data>
+    <data name="Identity.EmailNotRegistered" xml:space="preserve"><value>This email is not registered.</value></data>
+    <data name="Identity.VerificationCodeInvalid" xml:space="preserve"><value>The verification code must be 6 digits.</value></data>
+    <data name="Identity.RegistrationBanned" xml:space="preserve"><value>This account has been banned. Please register with another account.</value></data>
+    <data name="Favorite.FacilityIdRequired" xml:space="preserve"><value>Facility id is required.</value></data>
+    <data name="Favorite.AlreadyExists" xml:space="preserve"><value>This facility is already in your favorites.</value></data>
+    <data name="Favorite.NotFound" xml:space="preserve"><value>This facility is not in your favorites.</value></data>
+    <data name="Favorite.FacilityUnavailable" xml:space="preserve"><value>This facility does not exist or is not active.</value></data>
 
 </root>

@@ -33,5 +33,18 @@
     <data name="Platform.ValueRequired" xml:space="preserve"><value>Vui lòng nhập giá trị.</value></data>
     <data name="Platform.ConfigNotFound" xml:space="preserve"><value>Không có cấu hình &quot;{0}&quot;.</value></data>
     <data name="Platform.ValueOutOfRange" xml:space="preserve"><value>Giá trị phải từ {0} đến {1}.</value></data>
+    <data name="Identity.PasswordWeak" xml:space="preserve"><value>Mật khẩu phải dài 8 đến 128 ký tự, có ít nhất 1 chữ cái không dấu và 1 chữ số.</value></data>
+    <data name="Identity.FullNameInvalid" xml:space="preserve"><value>Vui lòng nhập họ tên, tối đa 150 ký tự.</value></data>
+    <data name="Identity.CodeRequestTooMany" xml:space="preserve"><value>Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.</value></data>
+    <data name="Identity.VerificationFailed" xml:space="preserve"><value>Email, mật khẩu hoặc mã xác thực không đúng.</value></data>
+    <data name="Identity.VerificationCodeExpired" xml:space="preserve"><value>Mã xác thực đã hết hạn. Vui lòng gửi lại mã.</value></data>
+    <data name="Identity.EmailAlreadyVerified" xml:space="preserve"><value>Email đã được xác thực. Vui lòng đăng nhập.</value></data>
+    <data name="Identity.EmailNotRegistered" xml:space="preserve"><value>Email chưa được đăng ký.</value></data>
+    <data name="Identity.VerificationCodeInvalid" xml:space="preserve"><value>Mã xác thực gồm 6 chữ số.</value></data>
+    <data name="Identity.RegistrationBanned" xml:space="preserve"><value>Tài khoản này đã bị khóa. Vui lòng đăng ký bằng tài khoản khác.</value></data>
+    <data name="Favorite.FacilityIdRequired" xml:space="preserve"><value>Mã cơ sở không hợp lệ.</value></data>
+    <data name="Favorite.AlreadyExists" xml:space="preserve"><value>Cơ sở đã có trong danh sách yêu thích.</value></data>
+    <data name="Favorite.NotFound" xml:space="preserve"><value>Cơ sở không có trong danh sách yêu thích.</value></data>
+    <data name="Favorite.FacilityUnavailable" xml:space="preserve"><value>Cơ sở không tồn tại hoặc không hoạt động.</value></data>
 
 </root> 
