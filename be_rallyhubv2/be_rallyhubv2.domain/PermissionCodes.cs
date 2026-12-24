@@ -4,6 +4,7 @@ public static class PermissionCodes
 {
     public const string BookingCreate = "booking.create";
     public const string FeedbackCreate = "feedback.create";
+    public const string FavoriteManage = "favorite_facility.manage";
     public const string OwnerRequestCreate = "owner_request.create";
 
     public const string FacilityManage = "facility.manage";

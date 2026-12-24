@@ -5,24 +5,49 @@ using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace be_rallyhubv2.infrastructure.services;
 
-public sealed class RedisCacheService(IDistributedCache cache) : ICacheService
+//Redis lỗi thì coi như không có cache: Get trả default, Set/Remove bỏ qua. Nơi gọi tự đọc DB
+public sealed class RedisCacheService(IDistributedCache cache, RedisGuard guard) : ICacheService
 {
     public async Task<T?> GetAsync<T>(string key, CancellationToken cancellationToken)
     {
-        var json = await cache.GetStringAsync(key, cancellationToken);
+        string? json;
+        try
+        {
+            json = await guard.ExecuteAsync(x => cache.GetStringAsync(key, x), cancellationToken);
+        }
+        catch (RedisUnavailableException)
+        {
+            return default;
+        }
 
         return json is null ? default : JsonSerializer.Deserialize<T>(json);
 
     }
 
-    public Task SetAsync<T>(string key, T value, TimeSpan expiration, CancellationToken cancellationToken)
-        => cache.SetStringAsync(
-            key,
-            JsonSerializer.Serialize(value),
-            new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = expiration },
-            cancellationToken);
+    public async Task SetAsync<T>(string key, T value, TimeSpan expiration, CancellationToken cancellationToken)
+    {
+        var json = JsonSerializer.Serialize(value);
+        var options = new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = expiration };
+        //set ttl cho cái key đó 
+        try
+        {
+            await guard.ExecuteAsync(t => cache.SetStringAsync(key, json, options, t), cancellationToken);
+        }
+        catch (RedisUnavailableException)
+        {
+            // bỏ qua: lần sau đọc DB lại
+        }
+    }
 
-
-    public Task RemoveAsync(string key, CancellationToken cancellationToken)
-        => cache.RemoveAsync(key, cancellationToken);
+    public async Task RemoveAsync(string key, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await guard.ExecuteAsync(t => cache.RemoveAsync(key, t), cancellationToken);
+        }
+        catch (RedisUnavailableException)
+        {
+            // bỏ qua: key tự hết hạn theo TTL
+        }
+    }
 }

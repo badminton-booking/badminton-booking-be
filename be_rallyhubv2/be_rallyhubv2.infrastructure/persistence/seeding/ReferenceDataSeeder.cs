@@ -88,6 +88,7 @@ public static class ReferenceData
     {
         (PermissionCodes.BookingCreate, "Đặt sân"),
         (PermissionCodes.FeedbackCreate, "Đánh giá sân đã chơi"),
+        (PermissionCodes.FavoriteManage, "Quản lý danh sách cơ sở yêu thích của mình"),
         (PermissionCodes.OwnerRequestCreate, "Gửi đơn đăng ký làm chủ sân"),
         (PermissionCodes.FacilityManage, "Tạo/sửa/xóa cơ sở, sân, bộ lịch, giá"),
         (PermissionCodes.FacilityStaffManage, "Thêm/gỡ nhân viên cho cơ sở"),
@@ -111,6 +112,7 @@ public static class ReferenceData
             [
                 PermissionCodes.BookingCreate,
                 PermissionCodes.FeedbackCreate,
+                PermissionCodes.FavoriteManage,
                 PermissionCodes.OwnerRequestCreate,
             ],
             [RoleKey.Owner] =

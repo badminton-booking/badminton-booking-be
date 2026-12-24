@@ -1,4 +1,5 @@
 ﻿using be_rallyhubv2.application.features.booking;
+using be_rallyhubv2.application.features.favorite;
 using be_rallyhubv2.application.features.identity;
 using be_rallyhubv2.domain;
 using MediatR;
@@ -36,6 +37,7 @@ public class ConstraintErrorMap
         ["ex_booking_details_court_time_overlap"] = BookingErrors.SlotTaken,
         ["ux_bookings_user_campaign_code"] = BookingErrors.CampaignCodeAlreadyUsed,
         ["ux_users_email"] = IdentityErrors.EmailTaken,
+        ["ux_favorite_facilities_user_facility"] = FavoriteErrors.AlreadyExists,
     };
 
     public static bool TryGet(string constraintName, out Error error)

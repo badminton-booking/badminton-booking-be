@@ -54,8 +54,8 @@ public class ReferenceDataSeederTests(PostgreSqlFixture fixture)
 
         var counts = await CountAsync();
         Assert.Equal(4, counts.Roles);
-        Assert.Equal(16, counts.Permissions);
-        Assert.Equal(20, counts.Links);
+        Assert.Equal(17, counts.Permissions);
+        Assert.Equal(21, counts.Links);
         Assert.Equal(6, counts.PlatformConfigs);
 
         await using var scope = fixture.Services.CreateAsyncScope();
@@ -65,10 +65,24 @@ public class ReferenceDataSeederTests(PostgreSqlFixture fixture)
             .Select(group => new { Role = group.Key, Count = group.Count() })
             .ToDictionaryAsync(x => x.Role, x => x.Count);
 
-        Assert.Equal(3, perRole[RoleKey.Customer]);
+        Assert.Equal(4, perRole[RoleKey.Customer]);
         Assert.Equal(7, perRole[RoleKey.Owner]);
         Assert.Equal(3, perRole[RoleKey.Staff]);
         Assert.Equal(7, perRole[RoleKey.Admin]);
+    }
+
+    [Fact, Trait("Spec", "TDD-FAVORITE-001/T20")]
+    public async Task Only_customers_receive_favorite_manage()
+    {
+        await SeedAsync();
+        await using var scope = fixture.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var roles = await db.Set<RolePermission>().AsNoTracking()
+            .Where(link => link.Permission!.Code == "favorite_facility.manage")
+            .Select(link => link.Role!.RoleKey)
+            .ToListAsync();
+
+        Assert.Equal(RoleKey.Customer, Assert.Single(roles));
     }
 
     [Fact]
@@ -113,7 +127,7 @@ public class ReferenceDataSeederTests(PostgreSqlFixture fixture)
 
         await service.StartAsync(default);
 
-        Assert.Equal(16, (await CountAsync()).Permissions);
+        Assert.Equal(17, (await CountAsync()).Permissions);
     }
 
     private sealed class TestEnvironment(string name) : IHostEnvironment

@@ -34,4 +34,7 @@
     <data name="Platform.ConfigNotFound" xml:space="preserve"><value>Không có cấu hình &quot;{0}&quot;.</value></data>
     <data name="Platform.ValueOutOfRange" xml:space="preserve"><value>Giá trị phải từ {0} đến {1}.</value></data>
 
+    <data name="Favorite.FacilityIdRequired" xml:space="preserve"><value>Mã cơ sở không hợp lệ.</value></data>
+    <data name="Favorite.AlreadyExists" xml:space="preserve"><value>Cơ sở đã có trong danh sách yêu thích.</value></data>
+    <data name="Favorite.FacilityUnavailable" xml:space="preserve"><value>Cơ sở không tồn tại hoặc không hoạt động.</value></data>
 </root> 
