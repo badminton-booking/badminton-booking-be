@@ -17,7 +17,7 @@ public sealed class FavoriteFacilityRepository(AppDbContext dbContext)
 
     public Task<FavoriteFacility?> FindIncludingDeletedAsync(Guid userId, Guid facilityId, CancellationToken cancellationToken)
         => ByUserAndFacility(userId, facilityId).AsNoTracking().SingleOrDefaultAsync(cancellationToken);
-    
+
     public Task<int> RestoreAsync(Guid userId, Guid facilityId, DateTimeOffset now, CancellationToken cancellationToken)
         => ByUserAndFacility(userId, facilityId)
             // Kiểm tra lại ngay khi ghi để hai request đồng thời không cùng khôi phục một lượt thích.
