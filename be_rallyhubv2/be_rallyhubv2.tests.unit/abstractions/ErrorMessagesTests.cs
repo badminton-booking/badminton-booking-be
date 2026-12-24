@@ -2,6 +2,7 @@
 using System.Reflection;
 using System.Resources;
 using be_rallyhubv2.application.common;
+using be_rallyhubv2.application.features.favorites;
 using be_rallyhubv2.application.features.identity;
 using be_rallyhubv2.application.features.platform;
 
@@ -21,6 +22,8 @@ public class ErrorMessagesTests
             .Concat(typeof(IdentityErrors).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Select(field => new object[] { ((Error)field.GetValue(null)!).Code }))
             .Concat(typeof(PlatformErrors).GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Select(field => new object[] { ((Error)field.GetValue(null)!).Code }))
+            .Concat(typeof(FavoriteErrors).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Select(field => new object[] { ((Error)field.GetValue(null)!).Code }))
             .DistinctBy(x => (string)x[0]);
 

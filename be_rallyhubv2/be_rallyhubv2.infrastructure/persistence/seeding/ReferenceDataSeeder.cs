@@ -102,6 +102,7 @@ public static class ReferenceData
         (PermissionCodes.ReportHandle, "Tiếp nhận và trả lời report"),
         (PermissionCodes.FinanceManage, "Hoàn tiền, payout, xem giao dịch toàn hệ thống"),
         (PermissionCodes.SystemConfigManage, "Sửa cấu hình hệ thống"),
+        (PermissionCodes.FavoriteFacilityManage, "Thêm, xóa và lấy danh sách ưu thích"),    //bổ sung quyền mới vào
     };
 
     public static readonly IReadOnlyDictionary<RoleKey, string[]> RolePermissions =
@@ -112,6 +113,8 @@ public static class ReferenceData
                 PermissionCodes.BookingCreate,
                 PermissionCodes.FeedbackCreate,
                 PermissionCodes.OwnerRequestCreate,
+                //cập nhật thêm quyền mới cho customer
+                PermissionCodes.FavoriteFacilityManage,
             ],
             [RoleKey.Owner] =
             [

@@ -42,5 +42,9 @@
     <data name="Identity.EmailNotRegistered" xml:space="preserve"><value>This email is not registered.</value></data>
     <data name="Identity.VerificationCodeInvalid" xml:space="preserve"><value>The verification code must be 6 digits.</value></data>
     <data name="Identity.RegistrationBanned" xml:space="preserve"><value>This account has been banned. Please register with another account.</value></data>
+    <data name="Favorite.FacilityIdRequired" xml:space="preserve"><value>Facility id is required.</value></data>
+    <data name="Favorite.AlreadyExists" xml:space="preserve"><value>This facility is already in your favorites.</value></data>
+    <data name="Favorite.NotFound" xml:space="preserve"><value>This facility is not in your favorites.</value></data>
+    <data name="Favorite.FacilityUnavailable" xml:space="preserve"><value>This facility does not exist or is not active.</value></data>
 
 </root>
