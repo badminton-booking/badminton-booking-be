@@ -17,4 +17,15 @@ public static class IdentityErrors
     public static readonly Error EmailInvalid = Error.Validation("Identity.EmailInvalid");
     public static readonly Error PasswordRequired = Error.Validation("Identity.PasswordRequired");
     public static readonly Error IdTokenRequired = Error.Validation("Identity.IdTokenRequired");
+
+    public static readonly Error PasswordWeak = Error.Validation("Identity.PasswordWeak");
+    public static readonly Error FullNameInvalid = Error.Validation("Identity.FullNameInvalid");
+    public static readonly Error CodeRequestTooMany = Error.Failure("Identity.CodeRequestTooMany");
+    public static readonly Error VerificationFailed = Error.Unauthorized("Identity.VerificationFailed");
+    public static readonly Error VerificationCodeExpired = Error.Failure("Identity.VerificationCodeExpired");
+    public static readonly Error EmailAlreadyVerified = Error.Conflict("Identity.EmailAlreadyVerified");
+    public static readonly Error EmailNotRegistered = Error.NotFound("Identity.EmailNotRegistered");
+    public static readonly Error VerificationCodeInvalid = Error.Validation("Identity.VerificationCodeInvalid");
+    public static readonly Error RegistrationBanned = Error.Forbidden("Identity.RegistrationBanned");
+
 }

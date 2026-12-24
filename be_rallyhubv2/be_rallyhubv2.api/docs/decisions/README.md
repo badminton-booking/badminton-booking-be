@@ -13,6 +13,7 @@ AI và người đọc file này để biết **vì sao** làm thế, và không
 | [006](ADR-006-cookie-httponly.md) | Token trong cookie HttpOnly, chống CSRF bằng kiểm origin | Đã chốt |
 | [007](ADR-007-khoa-san-theo-thu-tu.md) | Đặt sân khóa dòng sân theo thứ tự `Id` | Đã chốt |
 | [008](ADR-008-result-va-loi-song-ngu.md) | Lỗi nghiệp vụ là `Result`, thông báo song ngữ bằng `.resx` | Đã chốt |
+| [009](ADR-009-tai-khoan-nhieu-vai-tro.md) | Một tài khoản có nhiều vai trò, admin dùng tài khoản riêng | Đã chốt |
 
 ## Quy tắc
 

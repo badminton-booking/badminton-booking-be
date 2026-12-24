@@ -125,6 +125,7 @@ public static class DependencyInjection
 
         services.AddSingleton<RedisGuard>();
         services.AddSingleton<ICacheService, RedisCacheService>();
+        services.AddSingleton<IVerificationCodeStore, RedisVerificationCodeStore>();
         return services;
     }
 }

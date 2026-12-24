@@ -27,8 +27,7 @@ public static class DependencyInjection
         service.AddScoped<IPostCommitActionQueue, PostCommitActionQueue>();
         service.AddScoped<IPermissionService, PermissionService>();
         service.AddScoped<SessionIssuer>();
-
-
+        service.AddScoped<VerificationCodeSender>();
         return service;
     }
 }
