@@ -70,6 +70,7 @@ api → application, infrastructure · infrastructure → application · applica
 - TDD sai hoặc thiếu: dừng, báo người dùng; không tự đổi thiết kế, không tự thêm nghiệp vụ.
 - Chỉ leader được đổi `status` sang `approved`.
 - Không làm việc ngoài phạm vi task (không tự refactor, không thêm tính năng "tiện tay").
+- Khi review hoặc đối chiếu US, TDD với hệ thống: **đúng ý là đạt**, không bắt bẻ câu chữ. Câu thông báo, mã lỗi, tên có sẵn trong hệ thống (vd `Auth.Unauthorized`, `Auth.Forbidden`) mà nghĩa tương đương câu trong US thì dùng lại, không sửa US, không đổi chung. Chỉ báo lỗi khi nghĩa khác hoặc hành vi sai.
 
 ## Lệnh
 - Build: `dotnet build be_rallyhubv2/be_rallyhubv2.sln -c Release`
