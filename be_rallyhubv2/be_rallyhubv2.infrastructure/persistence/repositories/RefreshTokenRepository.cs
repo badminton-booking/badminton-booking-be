@@ -24,4 +24,13 @@ public sealed class RefreshTokenRepository(AppDbContext dbContext) : RepositoryB
             .ExecuteUpdateAsync(x => x
                 .SetProperty(x => x.RevokedAt, now)
                 .SetProperty(x => x.UpdatedAt, now), cancellationToken);
+
+    public Task RevokeAllAsync(Guid userId, Guid? exceptFamilyId, DateTimeOffset now, CancellationToken cancellationToken)
+        => Set
+            .Where(x => x.UserId == userId
+                        && x.RevokedAt == null
+                        && (exceptFamilyId == null || x.FamilyId != exceptFamilyId))
+            .ExecuteUpdateAsync(x => x
+                .SetProperty(x => x.RevokedAt, now)
+                .SetProperty(x => x.UpdatedAt, now), cancellationToken);
 }

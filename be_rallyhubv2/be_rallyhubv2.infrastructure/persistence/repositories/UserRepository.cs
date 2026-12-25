@@ -21,4 +21,15 @@ public class UserRepository(AppDbContext dbContext) : RepositoryBase<User>(dbCon
 
     public Task<User?> GetDetailsAsync(Guid userId, CancellationToken cancellationToken)
         => WithDetails().AsNoTracking().FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
+
+    public Task LockAsync(Guid userId, CancellationToken cancellationToken)
+        => DbContext.Database.ExecuteSqlAsync(
+            $"SELECT 1 FROM users WHERE id = {userId} FOR NO KEY UPDATE", cancellationToken);
+
+    public async Task LockAndReloadAsync(User user, CancellationToken cancellationToken)
+    {
+        await LockAsync(user.Id, cancellationToken);
+        // EF trả lại object đang track với giá trị cũ, nên phải tải lại
+        await DbContext.Entry(user).ReloadAsync(cancellationToken);
+    }
 }
