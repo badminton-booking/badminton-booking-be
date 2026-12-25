@@ -148,3 +148,43 @@ updated: 2026-12-25
 | --- | --- | --- | --- |
 | 1 | 2026-12-25 | kelangthang | Tạo mới |
 | 2 | 2026-12-25 | kelangthang | Đổi hạn link xem ảnh từ 60 giây thành 5 phút (mục 10, D6), theo D4 của US-IDENTITY-005. Không đổi chức năng tải ảnh |
+| 3 | 2026-12-25 | kelangthang | Thêm mục Flow bên dưới. Không đổi chức năng tải ảnh |
+
+## Flow
+
+```text
+Khách               API RallyHub                          Cloudinary
+  |                      |                                        |
+  |--- ảnh + loại ------>|                                        |
+  |                      |                                        |
+  |                      |-- 1. Đăng nhập, có quyền gửi đơn?      |
+  |<-- M1, M2 -----------|   không                                |
+  |                      |                                        |
+  |                      |-- 2. Đúng loại giấy tờ, đúng là ảnh,   |
+  |                      |      tối đa 5 MB?                      |
+  |<-- M3, M4, M5, M6 ---|   không                                |
+  |                      |                                        |
+  |                      |-- 3. Chưa đủ 20 ảnh / 24 giờ?          |
+  |<-- M7 ---------------|   không                                |
+  |                      |                                        |
+  |                      |--- 4. tải lên, riêng tư -------------->|
+  |                      |<-- mã lưu trữ, hoặc lỗi ---------------|
+  |<-- M8 ---------------|   lỗi: không tính lượt                 |
+  |                      |                                        |
+  |                      |-- 5. KHÓA theo người tải,              |
+  |                      |      kiểm lại: chưa đủ 20 ảnh?         |
+  |                      |--- không: xóa ảnh vừa tải ------------>|
+  |<-- M7 ---------------|   không tính lượt                      |
+  |                      |                                        |
+  |                      |-- 6. Lưu người tải + loại giấy tờ      |
+  |                      |      + chưa dùng, tính 1 lượt,         |
+  |                      |      MỞ KHÓA                           |
+  |<-- mã ảnh -----------|   không trả đường link                 |
+  |                      |                                        |
+```
+
+Vì sao kiểm lượt 2 lần:
+
+- Bước 3 chặn sớm, đã hết lượt thì không tải ảnh lên Cloudinary.
+- Bước 5 chặn 2 điện thoại cùng tải khi đang có 19 ảnh. Máy thứ nhất lưu thành 20. Máy thứ hai chờ mở khóa, đọc thấy 20, xóa ảnh vừa tải và báo M7.
+- Khóa sau khi tải lên xong, để không giữ khóa trong lúc chờ Cloudinary. Khóa theo từng người, An không làm Bình phải chờ.

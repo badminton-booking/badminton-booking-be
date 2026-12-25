@@ -146,3 +146,42 @@ updated: 2026-12-25
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-25 | kelangthang | Tạo mới |
+| 2 | 2026-12-25 | kelangthang | Thêm mục Flow bên dưới. Không đổi chức năng từ chối đơn |
+
+## Flow
+
+```text
+Admin               API RallyHub                               Database
+  |                      |                                            |
+  |--- mã đơn + lý do -->|                                            |
+  |                      |                                            |
+  |                      |-- 1. Đăng nhập, có quyền duyệt đơn?        |
+  |<-- M1, M2 -----------|   không                                    |
+  |                      |                                            |
+  |                      |-- 2. Lý do 10 đến 1.000 ký tự?             |
+  |<-- M5 ---------------|   không                                    |
+  |                      |                                            |
+  |                      |--- 3. tìm theo mã đơn, KHÓA đơn đó ------->|
+  |                      |<-- trạng thái hiện tại, hoặc không có -----|
+  |<-- M3 ---------------|   không có                                 |
+  |<-- M4 ---------------|   không còn chờ duyệt                      |
+  |                      |                                            |
+  |                      |--- 4. lưu cùng lúc, MỞ KHÓA: ------------->|
+  |                      |      a. đơn thành bị từ chối               |
+  |                      |      b. lý do                              |
+  |                      |      c. người từ chối, thời điểm           |
+  |                      |                                            |
+  |                      |-- 5. Sau khi lưu xong:                     |
+  |                      |      gửi email có lý do, lỗi thì vẫn giữ   |
+  |                      |      kết quả                               |
+  |<-- bị từ chối -------|                                            |
+  |                      |                                            |
+```
+
+Ba điểm khác với US-IDENTITY-008:
+
+- Không kiểm tài khoản bị khóa và không kiểm trùng mã số thuế, số giấy phép (R5). Đó là điều kiện để duyệt. Nếu chặn cả ở đây thì đơn bị trùng không xử lý được, nằm chờ mãi.
+- Lý do kiểm trước khi khóa đơn (R6), vì chỉ cần dữ liệu admin gửi lên.
+- Không tạo hồ sơ chủ sân, không đổi vai trò (R8), nên không cần xóa cache quyền.
+
+Giống US-IDENTITY-008: khóa đơn trước rồi mới kiểm trạng thái (R13), lưu xong mới gửi email (R11).

@@ -160,3 +160,48 @@ Chưa có chức năng nào của chủ sân, nên việc dùng được quyền
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-25 | kelangthang | Tạo mới |
+| 2 | 2026-12-25 | kelangthang | Thêm mục Flow bên dưới. Không đổi chức năng duyệt đơn |
+
+## Flow
+
+```text
+Admin               API RallyHub                               Database
+  |                      |                                            |
+  |--- mã đơn, Duyệt --->|                                            |
+  |                      |                                            |
+  |                      |-- 1. Đăng nhập, có quyền duyệt đơn?        |
+  |<-- M1, M2 -----------|   không                                    |
+  |                      |                                            |
+  |                      |--- 2. tìm theo mã đơn, KHÓA đơn đó ------->|
+  |                      |<-- trạng thái hiện tại, hoặc không có -----|
+  |<-- M3 ---------------|   không có                                 |
+  |<-- M4 ---------------|   không còn chờ duyệt                      |
+  |                      |                                            |
+  |                      |-- 3. Tài khoản gửi đơn không bị khóa?      |
+  |<-- M5 ---------------|   đang bị khóa                             |
+  |                      |                                            |
+  |                      |-- 4. Mã số thuế, số giấy phép chưa thuộc   |
+  |                      |      chủ sân khác?                         |
+  |<-- M6, M7 -----------|   đã thuộc người khác                      |
+  |                      |                                            |
+  |                      |--- 5. lưu cùng lúc, MỞ KHÓA: ------------->|
+  |                      |      a. đơn thành đã duyệt                 |
+  |                      |      b. người duyệt, thời điểm             |
+  |                      |      c. tạo hồ sơ chủ sân                  |
+  |                      |      d. thêm vai trò chủ sân               |
+  |                      |<-- xong, hoặc lỗi -------------------------|
+  |<-- M6, M7, M8 -------|   lỗi: hủy cả 4, đơn vẫn chờ duyệt         |
+  |                      |                                            |
+  |                      |-- 6. Sau khi lưu xong:                     |
+  |                      |      xóa cache quyền của khách             |
+  |                      |      gửi email, lỗi thì vẫn giữ kết quả    |
+  |<-- đã duyệt ---------|                                            |
+  |                      |                                            |
+```
+
+Bốn điểm cần nhớ:
+
+- Bước 2 khóa đơn trước rồi mới kiểm trạng thái, giống US-IDENTITY-006. Khách hủy hoặc admin khác xử lý cùng lúc thì bên sau nhận M4 (R14).
+- Bước 5 làm 4 việc trong cùng một transaction (R7). Vai trò chủ sân quyết định khách dùng được chức năng gì. Tên kinh doanh nằm ở hồ sơ chủ sân, lúc này chưa có cơ sở nào.
+- 2 admin cùng lúc duyệt 2 đơn khác nhau có cùng mã số thuế hoặc số giấy phép: khóa đơn không chặn được, unique index chặn. `ux_owner_requests_tax_code_approved` và `ux_owner_requests_business_license_approved` đã có, nhưng chưa có trong `ConstraintErrorMap`. Khi code phải thêm để ra M6, M7.
+- Bước 6 chỉ chạy sau khi lưu xong (`IPostCommitActionQueue`), để không gửi email báo đã duyệt khi lưu bị lỗi. Email lỗi thì không tự gửi lại (R12). Xóa cache quyền để khách dùng được ngay (R10).

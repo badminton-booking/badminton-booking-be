@@ -167,3 +167,68 @@ Khi US-IDENTITY-006, 008, 009 chưa xong, đơn đã hủy, đã duyệt, bị t
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-25 | kelangthang | Tạo mới |
+| 2 | 2026-12-25 | kelangthang | Thêm mục Flow bên dưới. Không đổi chức năng xem đơn |
+
+## Flow
+
+### API 1: Danh sách đơn
+
+```text
+Admin                 API RallyHub                               Database
+  |                        |                                            |
+  |--- lọc, từ khóa ------>|                                            |
+  |    page, pageSize      |                                            |
+  |                        |                                            |
+  |                        |-- 1. Đăng nhập, có quyền duyệt đơn?        |
+  |<-- M1, M2 -------------|   không                                    |
+  |                        |                                            |
+  |                        |-- 2. Từ khóa, trạng thái hợp lệ?           |
+  |<-- M4, M5 -------------|   không                                    |
+  |                        |                                            |
+  |                        |-- 3. Không chọn trạng thái: lấy chờ duyệt  |
+  |                        |      Chờ duyệt: gửi trước đứng trước       |
+  |                        |      Còn lại: gửi sau đứng trước           |
+  |                        |                                            |
+  |                        |--- 4. lọc, tìm theo tên, SĐT, email ------>|
+  |                        |<-- 1 trang đơn + tổng số ------------------|
+  |<-- danh sách + tổng ---|   không có link ảnh, không có mã số thuế   |
+  |                        |                                            |
+```
+
+### API 2: Chi tiết 1 đơn
+
+```text
+Admin                 API RallyHub                               Database
+  |                        |                                            |
+  |--- mã đơn ------------>|                                            |
+  |                        |                                            |
+  |                        |-- 1. Đăng nhập, có quyền duyệt đơn?        |
+  |<-- M1, M2 -------------|   không                                    |
+  |                        |                                            |
+  |                        |--- 2. tìm theo mã đơn, của ai cũng được -->|
+  |                        |<-- đơn, hoặc không có ---------------------|
+  |<-- M3 -----------------|   không có: không ghi nhật ký              |
+  |                        |                                            |
+  |                        |--- 3. đơn chờ duyệt: tìm đơn trùng ------->|
+  |                        |      mã số thuế, số giấy phép              |
+  |                        |<-- các đơn trùng của người khác -----------|
+  |                        |                                            |
+  |                        |-- 4. Tạo link ảnh mới, hạn 5 phút          |
+  |                        |      Đơn đã hủy: không tạo link            |
+  |                        |                                            |
+  |                        |-- 5. Ghi nhật ký: admin nào, đơn nào,      |
+  |                        |      lúc nào. Không ghi link ảnh           |
+  |<-- thông tin + link ---|                                            |
+  |                        |                                            |
+  |(bấm vào 1 ảnh)         |                                            |
+  |--- mã đơn, gọi lại --->|                                            |
+  |                        |-- 6. Chạy lại bước 1 đến 5                 |
+  |<-- link mới -----------|                                            |
+  |                        |                                            |
+```
+
+Ba điểm khác với US-IDENTITY-005:
+
+- Tìm đơn chỉ theo mã đơn, không kèm người xem. Bước kiểm quyền là lớp chặn duy nhất, thiếu nó thì mọi tài khoản đều xem được CCCD của người khác (R1).
+- Nhật ký ghi admin nào, đơn nào, lúc nào, để biết ai đã xem giấy tờ. Không ghi link ảnh, vì link còn hạn thì ai đọc nhật ký cũng mở được ảnh (R15).
+- Đơn chờ duyệt có thêm cảnh báo đơn trùng (R10). Đơn đã hủy không có link ảnh (R14).

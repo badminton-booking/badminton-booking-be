@@ -179,3 +179,46 @@ updated: 2026-12-25
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-25 | kelangthang | Tạo mới |
+| 2 | 2026-12-25 | kelangthang | Thêm mục Flow bên dưới. Không đổi chức năng gửi đơn |
+
+## Flow
+
+```text
+Khách               API RallyHub                             Database
+  |                      |                                          |
+  |--- đơn + mã ảnh ---->|                                          |
+  |                      |                                          |
+  |                      |-- 1. Đăng nhập, có quyền gửi đơn?        |
+  |<-- M1, M2 -----------|   không                                  |
+  |                      |                                          |
+  |                      |-- 2. Thông tin đủ và đúng, đã đồng ý?    |
+  |<-- M3 đến M11 -------|   không: báo mọi lỗi cùng lúc            |
+  |                      |                                          |
+  |                      |-- 3. Chưa là chủ sân?                    |
+  |<-- M14 --------------|   đã là chủ sân                          |
+  |                      |                                          |
+  |                      |-- 4. Không có đơn chờ duyệt?             |
+  |<-- M13 --------------|   đang có đơn chờ                        |
+  |                      |                                          |
+  |                      |-- 5. Ảnh của chính khách, đúng loại,     |
+  |                      |      chưa dùng?                          |
+  |<-- M12 --------------|   không                                  |
+  |                      |                                          |
+  |                      |-- 6. Mã số thuế, số giấy phép chưa thuộc |
+  |                      |      chủ sân khác?                       |
+  |<-- M15, M16 ---------|   đã thuộc người khác                    |
+  |                      |                                          |
+  |                      |--- 7. lưu cùng lúc: đơn chờ duyệt ------>|
+  |                      |      + đánh dấu ảnh đã gắn với đơn       |
+  |                      |<-- xong, hoặc unique index chặn ---------|
+  |<-- M13 --------------|   bị chặn: hủy cả hai, ảnh vẫn chưa dùng |
+  |                      |                                          |
+  |<-- đơn chờ duyệt ----|   không gửi email                        |
+  |                      |                                          |
+```
+
+Vì sao không cần khóa, và vì sao lưu cùng lúc:
+
+- Bước 4 bắt trường hợp thường gặp: đang có đơn chờ mà gửi thêm. Khi 2 điện thoại gửi cùng lúc, cả 2 có thể qua bước 4, unique index ở bước 7 chặn đơn thứ hai và khách thấy M13.
+- Unique index `ux_owner_requests_one_pending_per_user` đã có, nhưng chưa có trong `ConstraintErrorMap`. Khi code phải thêm để ra M13.
+- Bước 7 tạo đơn và đánh dấu ảnh trong cùng một transaction: cùng thành công hoặc cùng hủy (R12). Không để đơn đã có mà ảnh vẫn là chưa dùng.

@@ -127,3 +127,33 @@ Khi US-IDENTITY-008, 009 chưa xong, đơn đã duyệt và bị từ chối đ�
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-25 | kelangthang | Tạo mới |
+| 2 | 2026-12-25 | kelangthang | Thêm mục Flow bên dưới. Không đổi chức năng hủy đơn |
+
+## Flow
+
+```text
+Khách               API RallyHub                             Database
+  |                      |                                          |
+  |--- mã đơn ---------->|                                          |
+  |                      |                                          |
+  |                      |-- 1. Đăng nhập, có quyền?                |
+  |<-- M1, M2 -----------|   không                                  |
+  |                      |                                          |
+  |                      |--- 2. tìm theo mã đơn VÀ người hủy, ---->|
+  |                      |      KHÓA đơn đó                         |
+  |                      |<-- trạng thái hiện tại, hoặc không có ---|
+  |<-- M3 ---------------|   không có, hoặc của người khác          |
+  |                      |                                          |
+  |                      |-- 3. Đơn còn chờ duyệt?                  |
+  |<-- M4 ---------------|   đã hủy, đã duyệt hoặc bị từ chối       |
+  |                      |                                          |
+  |                      |--- 4. đổi sang đã hủy, MỞ KHÓA --------->|
+  |<-- đã hủy -----------|   ảnh giữ nguyên, không gửi email        |
+  |                      |                                          |
+```
+
+Vì sao khóa trước rồi mới kiểm trạng thái:
+
+- Bước 2 tìm và khóa trong cùng một câu query, nên trạng thái ở bước 3 luôn là trạng thái mới nhất. Nếu kiểm trước rồi mới khóa, khách và admin cùng đọc thấy "chờ duyệt", bên sau ghi đè bên trước, trái R5.
+- Admin duyệt xong trước: khách chờ mở khóa, đọc thấy "đã duyệt", nhận M4. Khách hủy xong trước: admin không duyệt được nữa.
+- US-IDENTITY-008 và US-IDENTITY-009 cũng phải khóa đúng đơn này trước khi kiểm trạng thái. Chỉ một bên khóa thì vẫn ghi đè được.

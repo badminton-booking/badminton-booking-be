@@ -140,3 +140,56 @@ Khi US-IDENTITY-006, 008, 009 chưa xong, đơn đã hủy, đã duyệt, bị t
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-25 | kelangthang | Tạo mới |
+| 2 | 2026-12-25 | kelangthang | Thêm mục Flow bên dưới. Không đổi chức năng xem đơn |
+
+## Flow
+
+### API 1: Danh sách đơn của tôi
+
+```text
+Khách                 API RallyHub                             Database
+  |                        |                                          |
+  |--- page, pageSize ---->|                                          |
+  |                        |                                          |
+  |                        |-- 1. Đăng nhập, có quyền?                |
+  |<-- M1, M2 -------------|   không                                  |
+  |                        |                                          |
+  |                        |--- 2. đơn của chính khách, mới trước --->|
+  |                        |<-- 1 trang đơn + tổng số ----------------|
+  |<-- danh sách + tổng ---|   đủ 4 trạng thái, không có link ảnh     |
+  |                        |   chưa có đơn: danh sách rỗng, tổng 0    |
+  |                        |                                          |
+```
+
+### API 2: Chi tiết 1 đơn
+
+```text
+Khách                 API RallyHub                             Database
+  |                        |                                          |
+  |--- mã đơn ------------>|                                          |
+  |                        |                                          |
+  |                        |-- 1. Đăng nhập, có quyền?                |
+  |<-- M1, M2 -------------|   không                                  |
+  |                        |                                          |
+  |                        |--- 2. tìm theo mã đơn VÀ người xem ----->|
+  |                        |<-- đơn, hoặc không có -------------------|
+  |<-- M3 -----------------|   không có, hoặc của người khác          |
+  |                        |                                          |
+  |                        |-- 3. Tạo link mới cho từng ảnh,          |
+  |                        |      hạn 5 phút                          |
+  |<-- thông tin + link ---|   bị từ chối thì có thêm lý do           |
+  |                        |                                          |
+  |(bấm vào 1 ảnh)         |                                          |
+  |--- mã đơn, gọi lại --->|                                          |
+  |                        |-- 4. Chạy lại bước 1 đến 3               |
+  |<-- link mới -----------|                                          |
+  |                        |                                          |
+  |(mở link: ảnh tải thẳng |                                          |
+  | từ Cloudinary)         |                                          |
+  |                        |                                          |
+```
+
+Hai điểm cần nhớ ở API 2:
+
+- Bước 2 tìm bằng cả mã đơn và người xem trong một câu query. Đơn của người khác và đơn không tồn tại đều ra "không có", nên cùng báo M3 (R2).
+- Bước 4 gọi lại vì link chỉ có hạn 5 phút. Mở đơn lúc 10:00, bấm ảnh lúc 10:10 thì link cũ đã hết hạn (R10). Không có API xin link riêng (D2).
