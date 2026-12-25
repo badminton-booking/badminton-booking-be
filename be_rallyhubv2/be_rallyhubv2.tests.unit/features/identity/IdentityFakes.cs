@@ -9,6 +9,7 @@ internal sealed class FakeUserRepository : IUserRepository
 {
     public List<User> Existing { get; } = [];
     public List<User> Added { get; } = [];
+    public List<Guid> Locked { get; } = [];
     public int EmailLookups { get; private set; }
 
     public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken)
@@ -27,6 +28,14 @@ internal sealed class FakeUserRepository : IUserRepository
     public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public void Remove(User entity) => throw new NotSupportedException();
+
+    public Task LockAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        Locked.Add(userId);
+        return Task.CompletedTask;
+    }
+
+    public Task LockAndReloadAsync(User user, CancellationToken cancellationToken) => LockAsync(user.Id, cancellationToken);
 }
 
 internal sealed class FakeRoleRepository : IRoleRepository
@@ -73,6 +82,7 @@ internal sealed class FakeVerificationCodeStore : IVerificationCodeStore
 internal sealed class FakeRefreshTokenRepository : IRefreshTokenRepository
 {
     public List<RefreshToken> Added { get; } = [];
+    public List<(Guid UserId, Guid? ExceptFamilyId)> RevokedAll { get; } = [];
 
     public void Add(RefreshToken entity) => Added.Add(entity);
 
@@ -85,6 +95,12 @@ internal sealed class FakeRefreshTokenRepository : IRefreshTokenRepository
     public Task<RefreshToken?> GetByIdAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public void Remove(RefreshToken entity) => throw new NotSupportedException();
+
+    public Task RevokeAllAsync(Guid userId, Guid? exceptFamilyId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        RevokedAll.Add((userId, exceptFamilyId));
+        return Task.CompletedTask;
+    }
 }
 
 internal sealed class CountingPasswordHasher(IPasswordHasher inner) : IPasswordHasher
