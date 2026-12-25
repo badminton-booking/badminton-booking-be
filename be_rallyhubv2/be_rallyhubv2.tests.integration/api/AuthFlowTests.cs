@@ -184,7 +184,7 @@ public class AuthFlowTests(AuthApiFactory factory) : IClassFixture<AuthApiFactor
         var second = await JsonAsync(await GoogleAsync(factory.CreateClient(), subject, email));
 
         Assert.Equal(new[] { "CUSTOMER" }, first.GetProperty("roles").EnumerateArray().Select(r => r.GetString()));
-        Assert.Equal(3, first.GetProperty("permissions").GetArrayLength());
+        Assert.Equal(4, first.GetProperty("permissions").GetArrayLength());
         Assert.Equal(first.GetProperty("id").GetGuid(), second.GetProperty("id").GetGuid());
         Assert.Equal(1, await factory.QueryAsync(db => db.Set<User>().CountAsync(u => u.Email == email)));
     }

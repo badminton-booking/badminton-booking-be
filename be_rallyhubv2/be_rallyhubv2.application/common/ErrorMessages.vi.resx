@@ -42,5 +42,9 @@
     <data name="Identity.EmailNotRegistered" xml:space="preserve"><value>Email chưa được đăng ký.</value></data>
     <data name="Identity.VerificationCodeInvalid" xml:space="preserve"><value>Mã xác thực gồm 6 chữ số.</value></data>
     <data name="Identity.RegistrationBanned" xml:space="preserve"><value>Tài khoản này đã bị khóa. Vui lòng đăng ký bằng tài khoản khác.</value></data>
+    <data name="Favorite.FacilityIdRequired" xml:space="preserve"><value>Mã cơ sở không hợp lệ.</value></data>
+    <data name="Favorite.AlreadyExists" xml:space="preserve"><value>Cơ sở đã có trong danh sách yêu thích.</value></data>
+    <data name="Favorite.NotFound" xml:space="preserve"><value>Cơ sở không có trong danh sách yêu thích.</value></data>
+    <data name="Favorite.FacilityUnavailable" xml:space="preserve"><value>Cơ sở không tồn tại hoặc không hoạt động.</value></data>
 
 </root> 
