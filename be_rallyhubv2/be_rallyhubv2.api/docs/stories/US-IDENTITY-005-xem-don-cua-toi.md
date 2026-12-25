@@ -2,7 +2,7 @@
 id: US-IDENTITY-005
 title: Khách xem đơn xin làm chủ sân của mình
 cluster: IDENTITY
-status: in-review
+status: approved
 author: kelangthang
 depends_on: [US-IDENTITY-004]
 touches_db: false

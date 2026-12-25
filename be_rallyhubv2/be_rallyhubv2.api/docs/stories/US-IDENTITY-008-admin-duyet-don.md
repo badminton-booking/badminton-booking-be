@@ -2,7 +2,7 @@
 id: US-IDENTITY-008
 title: Admin duyệt đơn xin làm chủ sân
 cluster: IDENTITY
-status: in-review
+status: approved
 author: kelangthang
 depends_on: [US-IDENTITY-007]
 touches_db: false
