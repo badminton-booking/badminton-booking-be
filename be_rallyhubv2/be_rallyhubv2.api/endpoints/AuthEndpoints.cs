@@ -63,9 +63,9 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
-        
-        
-        
+
+
+
         group.MapPost("forgot-password", ForgotPassword)
             .RequireRateLimiting(RateLimitPolicies.Auth)
             .Produces(StatusCodes.Status204NoContent)
@@ -75,7 +75,7 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status500InternalServerError);
-        
+
         group.MapPost("reset-password", ResetPassword)
             .RequireRateLimiting(RateLimitPolicies.Auth)
             .Produces(StatusCodes.Status204NoContent)
@@ -192,12 +192,12 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
         return ToResponse(context, await sender.Send(new ChangePasswordCommand(body.CurrentPassword, body.NewPassword, refreshToken), cancellationToken));
     }
 
-    
+
     private static async Task<IResult> ForgotPassword(ISender sender, ForgotPasswordRequest request, HttpContext context, CancellationToken cancellationToken)
     {
         return ToResponse(context, await sender.Send(new ForgotPasswordCommand(request.Email), cancellationToken));
     }
-    
+
     private static async Task<IResult> ResetPassword(ISender sender, ResetPasswordRequest request,
         AuthCookieService cookies, HttpContext context, CancellationToken cancellationToken)
     {

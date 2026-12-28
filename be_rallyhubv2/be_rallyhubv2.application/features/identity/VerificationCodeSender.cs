@@ -91,5 +91,5 @@ public sealed class VerificationCodeSender(IPostCommitActionQueue queue, ITokenS
           <p>Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này. Không chia sẻ mã với bất kỳ ai.</p>
         </div>
         """);
-    
+
 }

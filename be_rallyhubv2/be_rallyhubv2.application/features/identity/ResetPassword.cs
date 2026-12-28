@@ -50,9 +50,9 @@ public sealed class ResetPasswordHandler(
 
         if (user is null)
             return Result.Failure(IdentityErrors.ResetCodeInvalid);
-        
+
         await users.LockAndReloadAsync(user, cancellationToken);
-        
+
         if (user.Status == UserStatus.Banned)
             return Result.Failure(IdentityErrors.AccountBanned);
 

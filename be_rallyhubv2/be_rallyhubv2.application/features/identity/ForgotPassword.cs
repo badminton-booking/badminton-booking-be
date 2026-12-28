@@ -19,7 +19,7 @@ public sealed class ForgotPasswordValidator : AbstractValidator<ForgotPasswordCo
             .Must(email => email.Trim().Length <= 320).WithErrorCode(IdentityErrors.EmailInvalid.Code)
             .EmailAddress().WithErrorCode(IdentityErrors.EmailInvalid.Code);
     }
-    
+
 }
 
 public sealed class ForgotPasswordHandler(
