@@ -25,7 +25,8 @@ internal sealed class FakeUserRepository : IUserRepository
 
     public Task<User?> GetDetailsAsync(Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-    public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        => Task.FromResult(Existing.SingleOrDefault(user => user.Id == id));
 
     public void Remove(User entity) => throw new NotSupportedException();
 
@@ -108,7 +109,10 @@ internal sealed class FakeRefreshTokenRepository : IRefreshTokenRepository
 
     public void Add(RefreshToken entity) => Added.Add(entity);
 
-    public Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken cancellationToken) => throw new NotSupportedException();
+    public List<RefreshToken> Existing { get; } = [];
+
+    public Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken cancellationToken)
+        => Task.FromResult(Existing.SingleOrDefault(token => token.TokenHash == tokenHash));
 
     public Task<bool> TryRevokeAsync(Guid tokenId, DateTimeOffset now, CancellationToken cancellationToken) => throw new NotSupportedException();
 
