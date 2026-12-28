@@ -1,13 +1,13 @@
 using be_rallyhubv2.application.common;
-using be_rallyhubv2.application.features.favorites;
+
 using be_rallyhubv2.domain.enums;
 using be_rallyhubv2.domain.repositories;
 using FluentValidation;
-using FluentValidation.Validators;
+
 
 namespace be_rallyhubv2.application.features.identity;
 
-public sealed record ForgotPasswordCommand(String Email) : ICommand, ISensitiveRequest;
+public sealed record ForgotPasswordCommand(string Email) : ICommand, ISensitiveRequest;
 
 public sealed class ForgotPasswordValidator : AbstractValidator<ForgotPasswordCommand>
 {
