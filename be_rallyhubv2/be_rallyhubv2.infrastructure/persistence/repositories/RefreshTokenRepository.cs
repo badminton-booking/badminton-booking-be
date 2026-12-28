@@ -26,11 +26,16 @@ public sealed class RefreshTokenRepository(AppDbContext dbContext) : RepositoryB
                 .SetProperty(x => x.UpdatedAt, now), cancellationToken);
 
     public Task RevokeAllAsync(Guid userId, Guid? exceptFamilyId, DateTimeOffset now, CancellationToken cancellationToken)
-        => Set
-            .Where(x => x.UserId == userId
-                        && x.RevokedAt == null
-                        && (exceptFamilyId == null || x.FamilyId != exceptFamilyId))
-            .ExecuteUpdateAsync(x => x
-                .SetProperty(x => x.RevokedAt, now)
-                .SetProperty(x => x.UpdatedAt, now), cancellationToken);
+    {
+        //Tìm các thiết bị đã được đăng nhập và còn phiên
+        var tokens = Set.Where(x => x.UserId == userId && x.RevokedAt == null);
+
+        // Chừa lại phiên cần giữ, nếu có
+        if (exceptFamilyId is not null)
+            tokens = tokens.Where(x => x.FamilyId != exceptFamilyId);
+
+        return tokens.ExecuteUpdateAsync(x => x
+            .SetProperty(x => x.RevokedAt, now)
+            .SetProperty(x => x.UpdatedAt, now), cancellationToken);
+    }
 }
