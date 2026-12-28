@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace be_rallyhubv2.endpoints;
 
+
 public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
@@ -64,6 +65,17 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
+        //TDD-002
+        group.MapPost("change-password", ChangePassword)
+        .RequireAuthorization()
+        .Produces(StatusCodes.Status204NoContent)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+        .ProducesProblem(StatusCodes.Status429TooManyRequests)
+        .RequireRateLimiting(RateLimitPolicies.Auth);//5rq /1p
     }
 
     private static async Task<IResult> Login(LoginRequest body, ISender sender,
@@ -148,4 +160,15 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
     {
         return ToResponse(context, await sender.Send(new ResendVerificationCommand(request.Email), cancellationToken));
     }
+
+    //change-password
+    private static async Task<IResult> ChangePassword(ChangePasswordRequest body,// oldPass và newPass
+     ISender sender,
+    HttpContext context,
+    CancellationToken cancellationToken)
+    {
+        var refreshToken = context.Request.Cookies[AuthCookieNames.RefreshToken];//lấy refresh
+        return ToResponse(context, await sender.Send(new ChangePasswordCommand(body.CurrentPassword, body.NewPassword, refreshToken), cancellationToken));
+    }
+
 }

@@ -22,7 +22,7 @@ public sealed class RefreshSessionHandler(IRefreshTokenRepository repositoryToke
         //Token đã dùng rồi mà lại xuất hiện: có thể bị đánh cắp. Thu hồi cả chuỗi luôn
         if (current.RevokedAt is not null)
             return await RevokeFamilyAsync(current.FamilyId, now, cancellationToken);
-
+        await users.LockAsync(current.UserId, cancellationToken);// chống khi thiết bị A refresh đúng lúc thiêt bị B đổi mật khẩu nên k bị đăng xuất
         var user = await users.GetByIdAsync(current.UserId, cancellationToken);
         if (user is null || user.Status != UserStatus.Verified)
             return await RevokeFamilyAsync(current.FamilyId, now, cancellationToken);
