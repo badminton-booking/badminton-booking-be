@@ -35,7 +35,13 @@ internal sealed class FakeUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
-    public Task LockAndReloadAsync(User user, CancellationToken cancellationToken) => LockAsync(user.Id, cancellationToken);
+    public Action<User>? OnReload { get; set; }
+
+    public async Task LockAndReloadAsync(User user, CancellationToken cancellationToken)
+    {
+        await LockAsync(user.Id, cancellationToken);
+        OnReload?.Invoke(user);
+    }
 }
 
 internal sealed class FakeRoleRepository : IRoleRepository
@@ -66,6 +72,14 @@ internal sealed class FakeVerificationCodeStore : IVerificationCodeStore
         return Task.FromResult(IssueResult);
     }
 
+    public List<(string Email, string CodeHash)> ResetRequests { get; } = [];
+
+    public Task<IssueOutcome> IssueResetAsync(string email, string codeHash, CancellationToken cancellationToken)
+    {
+        ResetRequests.Add((email, codeHash));
+        return Task.FromResult(IssueResult);
+    }
+
     public IssueOutcome IssueResult { get; set; } = IssueOutcome.Issued;
 
     public CodeAttemptOutcome AttemptResult { get; set; } = CodeAttemptOutcome.Verified;
@@ -75,6 +89,14 @@ internal sealed class FakeVerificationCodeStore : IVerificationCodeStore
         CancellationToken cancellationToken)
     {
         Attempts.Add((email, codeHash, passwordOk));
+        return Task.FromResult(AttemptResult);
+    }
+
+    public List<(string Email, string CodeHash)> ResetAttempts { get; } = [];
+
+    public Task<CodeAttemptOutcome> AttemptResetAsync(string email, string codeHash, CancellationToken cancellationToken)
+    {
+        ResetAttempts.Add((email, codeHash));
         return Task.FromResult(AttemptResult);
     }
 }

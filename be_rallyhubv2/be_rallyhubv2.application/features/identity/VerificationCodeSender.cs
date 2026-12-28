@@ -66,4 +66,30 @@ public sealed class VerificationCodeSender(IPostCommitActionQueue queue, ITokenS
           </td></tr>
         </table>
         """);
+
+    public async Task<IssueOutcome> SendResetCodeAsync(string email, CancellationToken cancellationToken)
+    {
+        var code = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6");
+        var codeHash = tokenService.HashToken($"{email}:{code}");
+        var outcome = await store.IssueResetAsync(email, codeHash, cancellationToken);
+
+        if (outcome == IssueOutcome.Issued)
+            queue.Enqueue(ct => emailSender.SendAsync(BuildResetEmail(email, code), ct));
+
+        return outcome;
+    }
+
+    private static EmailMessage BuildResetEmail(string email, string code) => new(
+        email,
+        "Mã đặt lại mật khẩu RallyHub",
+        $"""
+        <div style="font-family:Helvetica,Arial,sans-serif;max-width:480px;margin:auto;padding:24px;">
+          <h1 style="font-size:22px;">Đặt lại mật khẩu RallyHub</h1>
+          <p>Nhập mã dưới đây để đặt lại mật khẩu của bạn.</p>
+          <p style="font-size:34px;font-weight:bold;letter-spacing:8px;text-align:center;">{code}</p>
+          <p>Mã có hiệu lực trong 15 phút.</p>
+          <p>Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này. Không chia sẻ mã với bất kỳ ai.</p>
+        </div>
+        """);
+    
 }

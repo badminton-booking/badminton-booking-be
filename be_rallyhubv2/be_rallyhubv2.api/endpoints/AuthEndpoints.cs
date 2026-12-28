@@ -63,6 +63,28 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+        
+        
+        
+        group.MapPost("forgot-password", ForgotPassword)
+            .RequireRateLimiting(RateLimitPolicies.Auth)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
+        
+        group.MapPost("reset-password", ResetPassword)
+            .RequireRateLimiting(RateLimitPolicies.Auth)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
     }
 
@@ -147,5 +169,22 @@ public sealed class AuthEndpoints : ApiEndpoint, ICarterModule
     private static async Task<IResult> ResendVerification(ISender sender, VerifyEmailRequest request, HttpContext context, CancellationToken cancellationToken)
     {
         return ToResponse(context, await sender.Send(new ResendVerificationCommand(request.Email), cancellationToken));
+    }
+    
+    private static async Task<IResult> ForgotPassword(ISender sender, ForgotPasswordRequest request, HttpContext context, CancellationToken cancellationToken)
+    {
+        return ToResponse(context, await sender.Send(new ForgotPasswordCommand(request.Email), cancellationToken));
+    }
+    
+    private static async Task<IResult> ResetPassword(ISender sender, ResetPasswordRequest request,
+        AuthCookieService cookies, HttpContext context, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new ResetPasswordCommand(request.Email, request.Code, request.NewPassword), cancellationToken);
+
+        if (result.IsSuccess)
+            cookies.ClearAuthCookies(context.Response);
+
+        return ToResponse(context, result);
     }
 }
