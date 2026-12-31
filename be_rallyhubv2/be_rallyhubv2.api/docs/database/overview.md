@@ -73,7 +73,7 @@ Hai ràng buộc quan trọng nhất của database:
 
 | Cụm | Bảng chính | Làm gì |
 |---|---|---|
-| **Identity** | `users`, `user_profiles`, `roles`, `permissions`, `role_permissions`, `user_roles`, `user_external_logins`, `refresh_tokens`, `owner_requests`, `owner_profiles`, `user_bank_accounts` | Tài khoản, đăng nhập (mật khẩu hoặc Google), phân quyền RBAC, đăng ký làm chủ sân |
+| **Identity** | `users`, `user_profiles`, `roles`, `permissions`, `role_permissions`, `user_roles`, `user_external_logins`, `refresh_tokens`, `owner_requests`, `owner_request_documents`, `owner_profiles`, `user_bank_accounts` | Tài khoản, đăng nhập (mật khẩu hoặc Google), phân quyền RBAC, đăng ký làm chủ sân |
 | **Setup sân** | `facilities`, `facility_images`, `facility_staffs`, `courts`, `schedule_templates`, `template_slots`, `court_slot_blocks`, `court_slot_groups`, `court_slot_group_items`, `court_price_overrides` | Chủ sân tạo cơ sở, sân, khung giờ, giá, khóa giờ, gộp giờ |
 | **Booking** | `bookings`, `booking_details` | Khách đặt sân, giữ chỗ, thanh toán, hủy, hoàn tất |
 | **Campaign** | `campaigns`, `campaign_codes`, `campaign_targets` | Chương trình giảm giá của Admin hoặc Owner |
@@ -125,7 +125,7 @@ Luồng: khách đặt → quét QR vào tài khoản Owner → webhook ghi giao
 
 | Phần | Trạng thái |
 |---|---|
-| Schema đủ 9 cụm (37 bảng, 1 migration `Initial`) | Đã có |
+| Schema đủ 9 cụm (38 bảng) | Đã có |
 | Use case: identity (login, Google, refresh, logout, me), platform config | Đã có |
 | Use case đặt sân, thanh toán, hủy, hoa hồng, campaign, feedback, report, favorite | **Chưa có**, mới có schema |
 | Webhook SePay, worker khớp giao dịch, job hết hạn, job hoàn tất, job đối soát | **Chưa có** |

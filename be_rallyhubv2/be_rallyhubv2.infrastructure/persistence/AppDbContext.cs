@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<UserExternalLogin> UserExternalLogins => Set<UserExternalLogin>();
     public DbSet<OwnerRequest> OwnerRequests => Set<OwnerRequest>();
+    public DbSet<OwnerRequestDocument> OwnerRequestDocuments => Set<OwnerRequestDocument>();
     public DbSet<OwnerProfile> OwnerProfiles => Set<OwnerProfile>();
     public DbSet<UserBankAccount> UserBankAccounts => Set<UserBankAccount>();
 

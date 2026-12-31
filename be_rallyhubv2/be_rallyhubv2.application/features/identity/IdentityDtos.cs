@@ -11,6 +11,8 @@ public sealed record VerifyEmailRequest(string Email, string Password, string Co
 
 public sealed record ResendVerificationRequest(string Email);
 // Dữ liệu trả về
+public sealed record UploadOwnerDocumentResponse(Guid DocumentId);
+
 public sealed record UserInfoResponse(
     Guid Id,
     string Email,

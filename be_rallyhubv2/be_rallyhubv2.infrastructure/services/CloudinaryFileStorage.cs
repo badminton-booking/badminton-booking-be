@@ -52,6 +52,13 @@ public sealed class CloudinaryFileStorage : IFileStorage
             throw new InvalidOperationException($"Cloudinary delete failed: {result.Error.Message}");
     }
 
+    // TODO(Huy): TDD-IDENTITY-003 mục 11
+    public Task<string> UploadPrivateAsync(FileUpload upload, CancellationToken cancellationToken)
+        => throw new NotImplementedException();
+
+    public Task DeletePrivateAsync(string storageKey, CancellationToken cancellationToken)
+        => throw new NotImplementedException();
+
     private void Validate(FileUpload upload)
     {
         if (!AllowedExtensions.Contains(Path.GetExtension(upload.FileName)))

@@ -28,6 +28,10 @@ public interface IFileStorage
 {
     Task<StoredFile> UploadAsync(FileUpload upload, CancellationToken cancellationToken);
     Task DeleteAsync(string storageKey, CancellationToken cancellationToken);
+
+    // Ảnh riêng tư: chỉ trả storage key, không có đường link công khai
+    Task<string> UploadPrivateAsync(FileUpload upload, CancellationToken cancellationToken);
+    Task DeletePrivateAsync(string storageKey, CancellationToken cancellationToken);
 }
 
 public sealed record GoogleIdentity(string Subject, string Email, bool EmailVerified, string? FullName, string? PictureUrl);

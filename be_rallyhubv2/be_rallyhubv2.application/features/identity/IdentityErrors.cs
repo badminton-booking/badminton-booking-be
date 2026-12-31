@@ -28,4 +28,10 @@ public static class IdentityErrors
     public static readonly Error VerificationCodeInvalid = Error.Validation("Identity.VerificationCodeInvalid");
     public static readonly Error RegistrationBanned = Error.Forbidden("Identity.RegistrationBanned");
 
+    public static readonly Error DocumentTypeRequired = Error.Validation("Identity.DocumentTypeRequired");
+    public static readonly Error DocumentImageRequired = Error.Validation("Identity.DocumentImageRequired");
+    public static readonly Error DocumentImageTooLarge = Error.Validation("Identity.DocumentImageTooLarge");
+    public static readonly Error DocumentImageInvalid = Error.Validation("Identity.DocumentImageInvalid");
+    public static readonly Error DocumentUploadTooMany = Error.Failure("Identity.DocumentUploadTooMany");
+
 }
