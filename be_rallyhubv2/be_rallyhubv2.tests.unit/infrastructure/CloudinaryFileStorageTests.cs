@@ -6,6 +6,20 @@ namespace be_rallyhubv2.tests.unit.infrastructure;
 
 public class CloudinaryFileStorageTests
 {
+    [Fact, Trait("Spec", "TDD-IDENTITY-003/T10")]
+    public void Private_upload_and_delete_use_authenticated_delivery()
+    {
+        var file = Upload("document.jpg", "image/jpeg", 10) with { Folder = "owner-documents" };
+        var upload = Create().PrivateUploadParams(file);
+        Assert.Equal("authenticated", upload.Type);
+        Assert.Equal("rallyhub/owner-documents", upload.Folder);
+        Assert.Null(upload.PublicId);
+
+        var delete = CloudinaryFileStorage.PrivateDeletionParams("owner-documents/key");
+        Assert.Equal("authenticated", delete.Type);
+        Assert.Equal("owner-documents/key", delete.PublicId);
+    }
+
     private static CloudinaryFileStorage Create(long maxBytes = 1000)
         => new(Options.Create(new CloudinaryOptions
         {

@@ -1,0 +1,46 @@
+@host = http://localhost:5029
+@origin = http://localhost:3000
+
+### Đăng nhập bằng tài khoản dev có quyền OwnerRequestCreate
+# Đặt customerEmail, customerPassword, testJpg và file50MB trong môi trường riêng của HTTP client.
+# testJpg là đường dẫn tới ảnh JPG mẫu, không dùng giấy tờ thật.
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+Origin: {{origin}}
+
+{ "email": "{{customerEmail}}", "password": "{{customerPassword}}" }
+
+### T26 / AC-07 - Chỉ chạy với Cloudinary dev
+# Mong đợi 200, body chỉ có documentId. Kiểm tra ảnh mới trong owner-documents
+# có delivery type authenticated. Mở URL không chữ ký ở cửa sổ ẩn danh phải bị từ chối.
+POST {{host}}/api/v1/owner-requests/documents
+Origin: {{origin}}
+Content-Type: multipart/form-data; boundary=OwnerDocTest
+
+--OwnerDocTest
+Content-Disposition: form-data; name="type"
+
+IDENTITY_FRONT
+--OwnerDocTest
+Content-Disposition: form-data; name="image"; filename="sample.jpg"
+Content-Type: image/jpeg
+
+< {{testJpg}}
+--OwnerDocTest--
+
+### T27 / US mục 9 - Gửi trực tiếp đến Kestrel với tệp 50 MB
+# Mong đợi 413 và số dòng owner_request_documents của người dùng không tăng.
+POST {{host}}/api/v1/owner-requests/documents
+Origin: {{origin}}
+Content-Type: multipart/form-data; boundary=OwnerDocLimit
+
+--OwnerDocLimit
+Content-Disposition: form-data; name="type"
+
+IDENTITY_FRONT
+--OwnerDocLimit
+Content-Disposition: form-data; name="image"; filename="large.jpg"
+Content-Type: image/jpeg
+
+< {{file50MB}}
+--OwnerDocLimit--
