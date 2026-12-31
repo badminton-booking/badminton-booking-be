@@ -75,8 +75,9 @@ public interface IVerificationCodeStore
 {
     Task EnsureAvailableAsync(CancellationToken cancellationToken);
     Task<IssueOutcome> IssueAsync(string email, string codeHash, CancellationToken cancellationToken);
+    Task<IssueOutcome> IssueResetAsync(string email, string codeHash, CancellationToken cancellationToken);
     Task<CodeAttemptOutcome> AttemptAsync(string email, string codeHash, bool passwordOk, CancellationToken cancellationToken);
-
+    Task<CodeAttemptOutcome> AttemptResetAsync(string email, string codeHash, CancellationToken cancellationToken);
 }
 
 public sealed class VerificationStoreUnavailableException(string message, Exception? inner = null) : Exception(message, inner);
