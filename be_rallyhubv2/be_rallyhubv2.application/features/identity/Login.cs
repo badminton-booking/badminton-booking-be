@@ -40,6 +40,12 @@ public class LoginHandler(IUserRepository users, IPasswordHasher passwordHasher,
         if (!passwordHasher.Verify(request.Password, user.PasswordHash))
             return Result<SessionResponse>.Failure(IdentityErrors.InvalidCredentials);
 
+        // Mật khẩu có thể bị đổi ngay sau khi so: khóa, tải lại rồi so hash
+        var verifiedHash = user.PasswordHash;
+        await users.LockAndReloadAsync(user, cancellationToken);
+        if (user.PasswordHash != verifiedHash)
+            return Result<SessionResponse>.Failure(IdentityErrors.InvalidCredentials);
+
         if (user.Status == UserStatus.Banned)
             return Result<SessionResponse>.Failure(IdentityErrors.AccountBanned);
         if (user.Status == UserStatus.NotVerified)

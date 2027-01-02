@@ -49,6 +49,68 @@ public class RedisVerificationCodeStoreTests(VerificationStoreFixture fixture) :
     private async Task<string?> FieldAsync(string email, string field)
         => await fixture.Redis.HashGetAsync($"rallyhub:verify:{email}", field);
 
+    private Task<IssueOutcome> IssueResetAsync(string email, string hash)
+        => fixture.Store.IssueResetAsync(email, hash, default);
+
+    private Task<CodeAttemptOutcome> AttemptResetAsync(string email, string hash)
+        => fixture.Store.AttemptResetAsync(email, hash, default);
+
+    [Fact, Trait("Spec", "TDD-IDENTITY-002/T12")]
+    public async Task Reset_checks_hash_before_used_state()
+    {
+        var email = NewEmail();
+        Assert.Equal(IssueOutcome.Issued, await IssueResetAsync(email, "a"));
+        Assert.Equal(CodeAttemptOutcome.Verified, await AttemptResetAsync(email, "a"));
+
+        Assert.Equal(CodeAttemptOutcome.Wrong, await AttemptResetAsync(email, "b"));
+        Assert.Equal(CodeAttemptOutcome.AlreadyUsed, await AttemptResetAsync(email, "a"));
+    }
+
+    [Fact, Trait("Spec", "TDD-IDENTITY-002/T13")]
+    public async Task Reset_has_separate_quota_and_hash_from_verification()
+    {
+        var email = NewEmail();
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Equal(IssueOutcome.Issued, await IssueAsync(email, "verify"));
+            fixture.Time.Advance(TimeSpan.FromMinutes(1));
+        }
+
+        Assert.Equal(IssueOutcome.Issued, await IssueResetAsync(email, "reset"));
+        Assert.Equal(CodeAttemptOutcome.Wrong, await AttemptResetAsync(email, "verify"));
+        Assert.Equal(CodeAttemptOutcome.Verified, await AttemptAsync(email, "verify"));
+    }
+
+    [Fact, Trait("Spec", "TDD-IDENTITY-002/T14")]
+    public async Task Reset_quota_restarts_24_hours_after_first_issue()
+    {
+        var email = NewEmail();
+        var start = fixture.Time.GetUtcNow();
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Equal(IssueOutcome.Issued, await IssueResetAsync(email, "a"));
+            fixture.Time.Advance(TimeSpan.FromSeconds(60));
+        }
+
+        Assert.Equal(IssueOutcome.Denied, await IssueResetAsync(email, "b"));
+        fixture.Time.Advance(start.AddHours(24) - fixture.Time.GetUtcNow());
+        Assert.Equal(IssueOutcome.Issued, await IssueResetAsync(email, "c"));
+    }
+
+    [Fact, Trait("Spec", "TDD-IDENTITY-002/T15")]
+    public async Task New_reset_code_replaces_old_hash_and_clears_wrong_attempts()
+    {
+        var email = NewEmail();
+        Assert.Equal(IssueOutcome.Issued, await IssueResetAsync(email, "a"));
+        for (var i = 0; i < 4; i++)
+            Assert.Equal(CodeAttemptOutcome.Wrong, await AttemptResetAsync(email, "wrong"));
+
+        fixture.Time.Advance(TimeSpan.FromSeconds(60));
+        Assert.Equal(IssueOutcome.Issued, await IssueResetAsync(email, "b"));
+        Assert.Equal(CodeAttemptOutcome.Wrong, await AttemptResetAsync(email, "a"));
+        Assert.Equal(CodeAttemptOutcome.Verified, await AttemptResetAsync(email, "b"));
+    }
+
     [Theory, Trait("Spec", "TDD-IDENTITY-001/T13")]
     [InlineData(14, "code-a", CodeAttemptOutcome.Verified)]
     [InlineData(15, "code-a", CodeAttemptOutcome.Verified)]
@@ -167,6 +229,27 @@ public class RedisVerificationCodeStoreTests(VerificationStoreFixture fixture) :
         fixture.Time.Advance(start.AddHours(24) - fixture.Time.GetUtcNow());
         Assert.Equal(IssueOutcome.Issued, await IssueAsync(email, "code-next-day"));
         Assert.Equal("1", await FieldAsync(email, "count"));
+    }
+
+    [Theory, Trait("Spec", "TDD-IDENTITY-001/T36")]
+    [InlineData("verify")]
+    [InlineData("reset")]
+    public async Task A_code_issued_near_the_end_of_the_window_keeps_its_15_minutes(string kind)
+    {
+        var email = NewEmail();
+        var key = $"rallyhub:{kind}:{email}";
+        Task<IssueOutcome> Issue(string hash) => kind == "reset" ? IssueResetAsync(email, hash) : IssueAsync(email, hash);
+
+        await Issue("code-a");
+        // Đồng hồ giả không đổi giờ của Redis, nên đặt thẳng TTL còn 10 phút
+        await fixture.Redis.KeyExpireAsync(key, TimeSpan.FromMinutes(10));
+        fixture.Time.Advance(TimeSpan.FromSeconds(60));
+
+        Assert.Equal(IssueOutcome.Issued, await Issue("code-b"));
+
+        var ttl = await fixture.Redis.KeyTimeToLiveAsync(key);
+        Assert.InRange(ttl!.Value, TimeSpan.FromMinutes(14), TimeSpan.FromMinutes(15));
+        Assert.Equal("2", (string?)await fixture.Redis.HashGetAsync(key, "count")); // vẫn đếm tiếp trong cửa sổ 24 giờ
     }
 
     [Fact, Trait("Spec", "TDD-IDENTITY-001/T20")]

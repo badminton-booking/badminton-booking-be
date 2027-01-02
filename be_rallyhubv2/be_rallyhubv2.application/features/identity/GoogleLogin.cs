@@ -56,6 +56,9 @@ public sealed class GoogleLoginHandler(
         var existing = await users.GetByEmailAsync(email, cancellationToken);
         if (existing is not null)
         {
+            // Tải lại Status mới nhất, để không xóa mật khẩu vừa được đặt lại
+            await users.LockAndReloadAsync(existing, cancellationToken);
+
             //Tài khoảng chưa xác thực có thể do người khác tạo trước bằng email đó
             //bỏ mật khẩu cũ để họ ko đăng nhập được nữa
             if (existing.Status == UserStatus.NotVerified)

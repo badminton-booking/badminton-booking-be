@@ -10,6 +10,13 @@ public sealed record RegisterRequest(string Email, string Password, string FullN
 public sealed record VerifyEmailRequest(string Email, string Password, string Code);
 
 public sealed record ResendVerificationRequest(string Email);
+
+public sealed record ForgotPasswordRequest(string Email);
+
+public sealed record ResetPasswordRequest(string Email, string Code, string NewPassword);
+
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+
 // Dữ liệu trả về
 public sealed record UserInfoResponse(
     Guid Id,

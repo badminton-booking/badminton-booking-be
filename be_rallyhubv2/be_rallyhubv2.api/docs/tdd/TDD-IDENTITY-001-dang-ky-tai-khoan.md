@@ -4,8 +4,8 @@ story: US-IDENTITY-001
 status: approved
 author: kelangthang
 reviewer: kelangthang
-version: 1
-updated: 2026-12-21
+version: 2
+updated: 2027-01-02
 ---
 
 # TDD-IDENTITY-001: Đăng ký tài khoản bằng email và mật khẩu
@@ -97,7 +97,7 @@ flowchart LR
 3. **R20 "trước mọi kiểm tra tài khoản":** bước đầu của cả 3 handler là `store.EnsureAvailableAsync` (lệnh `PING` qua `RedisGuard`).
 4. **Chỉ lưu băm, không lưu mật khẩu.** R13 so mật khẩu với `users.password_hash` bằng `IPasswordHasher.Verify`. Kho mã lưu băm của mã: `ITokenService.HashToken("{email}:{mã}")` (dùng lại hàm có sẵn).
 5. **Một hash Redis cho mỗi email** (mục 3.4). Mọi quyết định (khoảng cách 60 giây, tối đa 10 lần, đếm sai, hết hạn, đã dùng) chạy trong một script Lua nên nguyên tử: 2 request cùng lúc không thể cùng qua. Script nhận `now` (mili giây) từ `TimeProvider` của app, nên test tua giờ được.
-6. **Hạn mã tính bằng `now - sentAt`, không bằng TTL Redis.** Cần giữ bản ghi sau 15 phút để R15 phân biệt "sai mã" (M8) với "đúng mã nhưng hết hạn" (M9). Hash sống 24 giờ kể từ lần gửi đầu tiên (cũng là cửa sổ đếm R10).
+6. **Hạn mã tính bằng `now - sentAt`, không bằng TTL Redis.** Cần giữ bản ghi sau 15 phút để R15 phân biệt "sai mã" (M8) với "đúng mã nhưng hết hạn" (M9). Hash sống 24 giờ kể từ lần gửi đầu tiên (cũng là cửa sổ đếm R10), thêm tối đa 15 phút nếu có mã gửi sát cuối cửa sổ (mục 3.4).
 7. **Đăng ký: kiểm tra Redis trước, ghi mã sau commit.** Nếu ghi mã trước commit, 2 request đăng ký cùng email cùng lúc làm request thua (bị `ux_users_email` chặn, M6) vẫn ghi đè mã của request thắng. Vì vậy `RegisterHandler` chỉ xếp việc "ghi mã và gửi email" vào `IPostCommitActionQueue`; hàng đợi chỉ chạy khi commit thành công và nuốt lỗi (R12). Hệ quả: Redis chết đúng giữa `PING` và commit thì tài khoản có nhưng chưa có mã, người dùng bấm Gửi lại (rủi ro 4).
 8. **Xác thực: đánh dấu "đã dùng" trước commit.** Script đặt `state=used` rồi handler mới đổi trạng thái tài khoản. Lần xác thực thứ 2 cùng lúc nhận `AlreadyUsed` và báo M10 (mục 9). Nếu commit thất bại thì mã đã dùng, người dùng gửi lại (rủi ro 3).
 9. **Email người dùng đã chuẩn hóa (R2) ở handler** (`Trim().ToLowerInvariant()`), giống `LoginHandler`. Validator đo độ dài trên chuỗi đã cắt bằng `Must(x => x.Trim().Length <= ...)`, vì FluentValidation 12 đã bỏ `Transform`. `EmailAddress()` chỉ kiểm có một dấu @ ở giữa nên " An@Gmail.com " vẫn qua. Mỗi trường dùng `Cascade(CascadeMode.Stop)` để chỉ báo 1 lỗi.
@@ -151,14 +151,14 @@ Key: `rallyhub:verify:{email}`, kiểu hash, một key cho mỗi email (đã chu
 | `count` | số | Số lần gửi trong cửa sổ 24 giờ |
 | `last` | số (ms Unix) | Lần gửi gần nhất, để kiểm khoảng cách 60 giây |
 
-TTL của key: 24 giờ kể từ `first`, đặt một lần khi key được tạo; các lần gửi sau không gia hạn.
+TTL của key: 24 giờ kể từ `first`, đặt khi key được tạo. Các lần gửi sau không gia hạn, trừ khi key còn sống dưới 15 phút thì đặt lại thành 15 phút, để mã vừa gửi sống đủ hạn (R7). Cửa sổ đếm R10 tính bằng `first` nên không đổi.
 
-**Script `issue`** (tham số: `now`, `hash`, khoảng cách 60000 ms, tối đa 10, cửa sổ 86400000 ms):
+**Script `issue`** (tham số: `now`, `hash`, khoảng cách 60000 ms, tối đa 10, cửa sổ 86400000 ms, hạn mã 900000 ms):
 
 1. Nếu có `first` và `now - first >= cửa sổ`: xóa key (đếm lại từ 0).
 2. Nếu có `last` và `now - last < khoảng cách`: trả `TooSoon`.
 3. Nếu `count >= tối đa`: trả `TooMany`.
-4. Ghi `hash`, `sentAt = now`, `attempts = 0`, `state = active`, `last = now`, `count = count + 1`, và `first = now` nếu chưa có. Nếu key vừa tạo thì `PEXPIRE` cửa sổ. Trả `Issued`.
+4. Ghi `hash`, `sentAt = now`, `attempts = 0`, `state = active`, `last = now`, `count = count + 1`, và `first = now` nếu chưa có. Nếu key vừa tạo thì `PEXPIRE` cửa sổ; nếu không và `PTTL` < hạn mã thì `PEXPIRE` hạn mã. Trả `Issued`.
 
 `TooSoon` và `TooMany` đều trả về `IssueOutcome.Denied` cho nơi gọi (cùng M7).
 
@@ -696,6 +696,7 @@ Test gắn `[Trait("Spec", "TDD-IDENTITY-001/Txx")]`. Unit: handler với reposi
 | T33 | Mục 9, R6, R8, R9, R13 | Integration | `RegisterApiFactory` | (a) 2 `register` cùng email mới cùng lúc. (b) 2 `verify-email` đúng cùng lúc. (c) 2 `resend-verification` cùng lúc | (a) 1 là 204, 1 là 409 `EmailTaken`; 1 `users`, 1 email. (b) 1 là 200, 1 là 409 `EmailAlreadyVerified`. (c) 1 là 204, 1 là 400 `CodeRequestTooMany`; chỉ mã của lần 204 xác thực được |
 | T34 | Mục 2.3 (giới hạn IP), `Common.RateLimited` | Integration | Factory con đặt `RateLimiting:AuthPerMinute = 3` | Gọi mỗi route 4 lần liên tiếp (route nào cũng chung giới hạn IP cho group có policy) | Lần vượt giới hạn trả 429 `Common.RateLimited` cho cả 3 route |
 | T35 | AC-01, R11 | Integration | Mailpit bắt buộc đăng nhập (`MP_SMTP_AUTH=user:pass`, `MP_SMTP_AUTH_ALLOW_INSECURE=1`) | `SmtpEmailSender.SendAsync` với `UserName`, `Password` đúng; với `UserName` trống | Đúng: Mailpit nhận 1 email. Trống: ném lỗi, Mailpit không có email |
+| T36 | R7, R10 | Integration | Redis thật; đã `Issue` 1 lần, key còn sống 10 phút; Theory: mã xác thực, mã đặt lại | `Issue` lần 2 | `Issued`; key còn sống 15 phút; `count` là 2 |
 
 Phủ: AC-01 đến AC-21, R1 đến R20 (R18, R19 qua T31, là test hồi quy), 9 mã lỗi mới (mỗi mã có test hành vi ở trên và test song ngữ của `ErrorMessagesTests`).
 
@@ -740,3 +741,4 @@ Không còn câu hỏi mở cần leader quyết định trước khi code.
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-21 | kelangthang | Tạo mới |
+| 2 | 2027-01-02 | kelangthang | Sửa theo review code TDD-IDENTITY-002 (Q2): mã gửi sát cuối cửa sổ 24 giờ vẫn sống đủ 15 phút. Thêm T36 |

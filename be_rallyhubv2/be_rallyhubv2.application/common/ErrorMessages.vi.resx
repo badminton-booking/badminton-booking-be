@@ -42,6 +42,11 @@
     <data name="Identity.EmailNotRegistered" xml:space="preserve"><value>Email chưa được đăng ký.</value></data>
     <data name="Identity.VerificationCodeInvalid" xml:space="preserve"><value>Mã xác thực gồm 6 chữ số.</value></data>
     <data name="Identity.RegistrationBanned" xml:space="preserve"><value>Tài khoản này đã bị khóa. Vui lòng đăng ký bằng tài khoản khác.</value></data>
+    <data name="Identity.ResetCodeInvalid" xml:space="preserve"><value>Email hoặc mã đặt lại mật khẩu không đúng.</value></data>
+    <data name="Identity.ResetCodeExpired" xml:space="preserve"><value>Mã đặt lại mật khẩu không còn hiệu lực. Vui lòng yêu cầu mã mới.</value></data>
+    <data name="Identity.CurrentPasswordWrong" xml:space="preserve"><value>Mật khẩu hiện tại không đúng.</value></data>
+    <data name="Identity.PasswordNotSet" xml:space="preserve"><value>Tài khoản chưa có mật khẩu. Vui lòng dùng Quên mật khẩu để đặt mật khẩu.</value></data>
+    <data name="Identity.PasswordUnchanged" xml:space="preserve"><value>Mật khẩu mới phải khác mật khẩu hiện tại.</value></data>
     <data name="Favorite.FacilityIdRequired" xml:space="preserve"><value>Mã cơ sở không hợp lệ.</value></data>
     <data name="Favorite.AlreadyExists" xml:space="preserve"><value>Cơ sở đã có trong danh sách yêu thích.</value></data>
     <data name="Favorite.NotFound" xml:space="preserve"><value>Cơ sở không có trong danh sách yêu thích.</value></data>
