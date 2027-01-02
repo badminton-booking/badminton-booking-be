@@ -4,8 +4,8 @@ story: US-IDENTITY-002
 status: approved
 author: kelangthang
 reviewer: kelangthang
-version: 2
-updated: 2026-12-24
+version: 3
+updated: 2027-01-02
 ---
 
 # TDD-IDENTITY-002: Quên mật khẩu và đổi mật khẩu
@@ -111,7 +111,7 @@ flowchart LR
 
 ### 3.4 Dữ liệu trong Redis
 
-Key `rallyhub:reset:{email}`, kiểu hash, các trường và TTL 24 giờ giống `rallyhub:verify:{email}` (TDD-IDENTITY-001 mục 3.4).
+Key `rallyhub:reset:{email}`, kiểu hash, các trường và TTL 24 giờ giống `rallyhub:verify:{email}`, gồm cả việc gia hạn khi key còn sống dưới 15 phút (TDD-IDENTITY-001 mục 3.4, T36).
 
 Script `attempt` của mã đặt lại (tham số: `now`, `hash`, tối đa 5, hạn 900000 ms):
 
@@ -656,3 +656,4 @@ Không áp dụng API mới. Gửi email dùng `IEmailSender` (SMTP) có sẵn. 
 | --- | --- | --- | --- |
 | 1 | 2026-12-23 | kelangthang | Tạo mới |
 | 2 | 2026-12-24 | kelangthang | Sửa theo review vòng 1: khóa và tải lại user ở đặt lại, login, Google login. Thêm T40–T43. Sửa các lỗi nhỏ |
+| 3 | 2027-01-02 | kelangthang | Sửa theo review code (Q2): mã gửi sát cuối cửa sổ 24 giờ vẫn sống đủ 15 phút |

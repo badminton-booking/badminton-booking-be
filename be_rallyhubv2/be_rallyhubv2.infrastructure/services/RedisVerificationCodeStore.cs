@@ -27,6 +27,9 @@ public sealed class RedisVerificationCodeStore(IConnectionMultiplexer redis, Red
           if not first then                                                                                                                         
               redis.call('HSET', key, 'first', now)                                                                                                    
               redis.call('PEXPIRE', key, ARGV[5])                                                                                                   
+          elseif redis.call('PTTL', key) < tonumber(ARGV[6]) then
+              -- Cửa sổ 24 giờ sắp hết: giữ key đủ hạn của mã vừa gửi
+              redis.call('PEXPIRE', key, ARGV[6])
           end                                                                                                                                       
           return 'Issued'                                                                                                                           
           """;
@@ -91,7 +94,8 @@ public sealed class RedisVerificationCodeStore(IConnectionMultiplexer redis, Red
             codeHash,//agr2
             VerificationCodeSender.ResendIntervalMs,//agr3
             VerificationCodeSender.MaxSends,//agr4
-            VerificationCodeSender.SendWindowMs//agr5
+            VerificationCodeSender.SendWindowMs,//agr5
+            VerificationCodeSender.CodeLifetimeMs//agr6
         ];
 
         try

@@ -231,6 +231,27 @@ public class RedisVerificationCodeStoreTests(VerificationStoreFixture fixture) :
         Assert.Equal("1", await FieldAsync(email, "count"));
     }
 
+    [Theory, Trait("Spec", "TDD-IDENTITY-001/T36")]
+    [InlineData("verify")]
+    [InlineData("reset")]
+    public async Task A_code_issued_near_the_end_of_the_window_keeps_its_15_minutes(string kind)
+    {
+        var email = NewEmail();
+        var key = $"rallyhub:{kind}:{email}";
+        Task<IssueOutcome> Issue(string hash) => kind == "reset" ? IssueResetAsync(email, hash) : IssueAsync(email, hash);
+
+        await Issue("code-a");
+        // Đồng hồ giả không đổi giờ của Redis, nên đặt thẳng TTL còn 10 phút
+        await fixture.Redis.KeyExpireAsync(key, TimeSpan.FromMinutes(10));
+        fixture.Time.Advance(TimeSpan.FromSeconds(60));
+
+        Assert.Equal(IssueOutcome.Issued, await Issue("code-b"));
+
+        var ttl = await fixture.Redis.KeyTimeToLiveAsync(key);
+        Assert.InRange(ttl!.Value, TimeSpan.FromMinutes(14), TimeSpan.FromMinutes(15));
+        Assert.Equal("2", (string?)await fixture.Redis.HashGetAsync(key, "count")); // vẫn đếm tiếp trong cửa sổ 24 giờ
+    }
+
     [Fact, Trait("Spec", "TDD-IDENTITY-001/T20")]
     public async Task Twenty_simultaneous_issues_send_one_code()
     {
