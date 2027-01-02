@@ -1,11 +1,11 @@
 ---
 id: TDD-IDENTITY-003
 story: US-IDENTITY-003
-status: draft
+status: approved
 author: nhattam3101
 reviewer: kelangthang
-version: 1
-updated: 2026-12-30
+version: 3
+updated: 2027-01-02
 ---
 
 # TDD-IDENTITY-003: Tải ảnh giấy tờ để xin làm chủ sân
@@ -51,7 +51,7 @@ Còn thiếu (US-IDENTITY-003):
 | application | `features/identity/IdentityErrors.cs` | Sửa | Mã lỗi mục 8 |
 | application | `common/Ports.cs` | Sửa | `IFileStorage`: thêm `UploadPrivateAsync`, `DeletePrivateAsync` |
 | application | `common/ErrorMessages.resx`, `ErrorMessages.vi.resx` | Sửa | Câu lỗi mục 8 |
-| infrastructure | `services/CloudinaryFileStorage.cs` | Sửa | 2 hàm riêng tư (mục 11), timeout 30 giây |
+| infrastructure | `services/CloudinaryFileStorage.cs` | Sửa | 2 hàm riêng tư (mục 11), timeout 30 giây khi tải lên, 5 giây khi xóa |
 | infrastructure | `persistence/AppDbContext.cs` | Sửa | `DbSet<OwnerRequestDocument>` |
 | infrastructure | `persistence/configurations/OwnerRequestDocumentConfiguration.cs` | Tạo | Bảng, index, khóa ngoại |
 | infrastructure | `persistence/repositories/OwnerRequestDocumentRepository.cs` | Tạo | Câu đếm lượt (mục 3.4) |
@@ -185,7 +185,7 @@ US này chỉ tạo ảnh ở trạng thái chưa dùng.
 | R1 | Route | `.RequirePermission(PermissionCodes.OwnerRequestCreate)` | `Auth.Unauthorized`, `Auth.Forbidden` |
 | R2 | `UploadOwnerDocumentHandler` | Không kiểm đơn chờ duyệt hay vai trò chủ sân | |
 | R3 | Endpoint, `UploadOwnerDocumentValidator` | Form có 1 trường `image`, 1 trường `type`. `type` phải là 1 trong 3 giá trị | `Identity.DocumentTypeRequired` |
-| R4 | `UploadOwnerDocumentValidator` | So các byte đầu tệp với JPG, PNG, WEBP | `Identity.DocumentImageInvalid` |
+| R4 | `UploadOwnerDocumentValidator`, `UploadOwnerDocumentHandler` | Validator so các byte đầu tệp với JPG, PNG, WEBP. Handler báo cùng lỗi khi Cloudinary nói tệp không phải ảnh | `Identity.DocumentImageInvalid` |
 | R5 | `UploadOwnerDocumentValidator` | Không có tệp hoặc 0 byte. Quá 5.000.000 byte | `Identity.DocumentImageRequired`, `Identity.DocumentImageTooLarge` |
 | R6 | `CloudinaryFileStorage`, response | `Type = "authenticated"`. Response chỉ có `documentId` | |
 | R7 | `UploadOwnerDocumentHandler` | Ghi `user_id` từ `ICurrentUser`, `type` từ request | |
@@ -260,11 +260,13 @@ Ba luật của `image` chạy theo thứ tự trên và dừng ở lỗi đầu
 
 1. `userId = currentUser.UserId`. Không có → `Auth.Unauthorized`.
 2. `GetLatestQuotaAsync(userId)`. Hết lượt → `Identity.DocumentUploadTooMany`, chưa gọi Cloudinary.
-3. `storage.UploadPrivateAsync(...)` vào thư mục `owner-documents`, nhận `storageKey`. Lỗi thì ném exception → 500 `Common.Unexpected`.
+3. `storage.UploadPrivateAsync(...)` vào thư mục `owner-documents`, nhận `storageKey`. Nhận `null` (Cloudinary nói tệp không phải ảnh) → `Identity.DocumentImageInvalid`. Lỗi khác thì ném exception → 500 `Common.Unexpected`.
 4. `users.LockAsync(userId)`, **rồi mới** lấy `now` từ `TimeProvider` và gọi lại `GetLatestQuotaAsync(userId)`.
 5. Hết lượt → `storage.DeletePrivateAsync(storageKey, CancellationToken.None)`, trả `Identity.DocumentUploadTooMany`. Xóa lỗi thì ghi log cảnh báo, vẫn trả lỗi này.
 6. Thêm `OwnerRequestDocument` với `user_id`, `type`, `storage_key`, `quota_started_at` (mục 3.4), `owner_request_id = null`.
 7. Trả `documentId`. Transaction behavior lưu và commit, khóa tự mở.
+
+Bước 4 đến 6 ném exception (database lỗi, client ngắt) thì xóa ảnh vừa tải như bước 5, rồi ném tiếp exception cũ. Lỗi lúc commit thì **không** xóa: database có thể đã lưu xong, xóa là mất ảnh thật.
 
 **Response 200**
 
@@ -281,7 +283,8 @@ Ba luật của `image` chạy theo thứ tự trên và dừng ở lỗi đầu
 | 403 | `Auth.Forbidden` | Không có quyền gửi đơn, hoặc tài khoản bị khóa (chậm nhất 1 phút) |
 | 403 | `Common.OriginNotAllowed` | Sai `Origin` |
 | 413 | `Common.BadRequest` | Request quá 10 MB (giới hạn Kestrel có sẵn trong `Program.cs`) |
-| 422 | `Validation.Failed` | Sai validation |
+| 422 | `Validation.Failed` | Sai validation, mã lỗi từng trường nằm trong `errors[]` |
+| 422 | `Identity.DocumentImageInvalid` | Byte đầu đúng nhưng Cloudinary nói tệp không phải ảnh. Mã nằm ở `code`, không có `errors[]` |
 | 429 | `Common.RateLimited` | Quá giới hạn chung theo IP |
 | 500 | `Common.Unexpected` | Cloudinary lỗi hoặc quá 30 giây |
 
@@ -324,6 +327,9 @@ sequenceDiagram
             S-->>H: Lỗi
             P->>DB: ROLLBACK
             P-->>C: 500 Common.Unexpected
+        else Cloudinary nói không phải ảnh
+            S-->>H: null
+            H-->>C: 422 Identity.DocumentImageInvalid
         else tải xong
             S-->>H: storageKey
             H->>DB: SELECT users ... FOR NO KEY UPDATE
@@ -352,7 +358,8 @@ flowchart TD
     D -- Không --> D1[400 DocumentUploadTooMany]
     D -- Có --> E[Tải lên Cloudinary, riêng tư]
     E --> F{Thành công?}
-    F -- Không --> F1[500, không tính lượt]
+    F -- Lỗi --> F1[500, không tính lượt]
+    F -- Không phải ảnh --> F2[422 DocumentImageInvalid]
     F -- Có --> G[Khóa dòng user, đếm lại]
     G --> H{Còn lượt?}
     H -- Không --> H1[Xóa ảnh vừa tải] --> D1
@@ -383,9 +390,12 @@ Mã dùng lại: `Auth.Unauthorized` (M1), `Auth.Forbidden` (M2), `Common.Unexpe
 | 2 thiết bị cùng tải ảnh đầu tiên của đợt mới | Khóa dòng user, đếm lại sau khi khóa | Cả 2 thành công, chung 1 đợt |
 | 2 người cùng tải một lúc | Khóa theo từng user | Cả 2 thành công, không chờ nhau |
 | Refresh hoặc đổi mật khẩu đúng lúc tải ảnh | Cùng khóa 1 dòng user, chỉ khóa 1 dòng nên không deadlock | Một bên chờ rất ngắn |
-| Đã lên Cloudinary nhưng commit lỗi hoặc client ngắt | Không chặn | Không có mã ảnh, không tính lượt. Ảnh thừa trên Cloudinary (mục 12) |
+| Đã lên Cloudinary nhưng khóa hoặc đếm lại bị lỗi, hoặc client ngắt lúc đó | `try/catch` trong handler xóa ảnh vừa tải | Không có mã ảnh, không tính lượt, không còn ảnh thừa |
+| Đã lên Cloudinary nhưng commit lỗi hoặc server dừng | Không chặn | Không có mã ảnh, không tính lượt. Có thể còn ảnh thừa trên Cloudinary (mục 12) |
 
-Transaction behavior mở transaction trước khi vào handler, nên lúc chờ Cloudinary **vẫn giữ 1 kết nối database**, nhưng **chưa giữ khóa** nào. Timeout 30 giây để kết nối không bị giữ quá lâu.
+Transaction behavior mở transaction trước khi vào handler, nên lúc tải lên Cloudinary **vẫn giữ 1 kết nối database**, nhưng **chưa giữ khóa** nào. Timeout 30 giây để kết nối không bị giữ quá lâu.
+
+Lúc xóa ảnh thừa thì **đang giữ khóa user**: đăng nhập, refresh, đổi mật khẩu của chính người đó phải chờ. Vì vậy lệnh xóa chỉ chờ tối đa 5 giây, quá thì ghi log và để ảnh lại cho US dọn ảnh.
 
 ```mermaid
 sequenceDiagram
@@ -410,7 +420,7 @@ Integration test dùng `FakeFileStorage` thay Cloudinary: nhớ ảnh đã tải
 | ID | AC / R / Code | Loại | Given | When | Then |
 | --- | --- | --- | --- | --- | --- |
 | T01 | AC-04, R3, `DocumentTypeRequired` | Unit | Validator, ảnh đúng | `type` null, trống, `DRIVER_LICENSE`, `0` | `DocumentTypeRequired` cả 4 |
-| T02 | AC-05, R4, `DocumentImageInvalid` | Unit | Validator | Byte đầu của HEIC, PDF, EXE (`4D 5A`), tệp 2 byte, `RIFF` nhưng không có `WEBP` | `DocumentImageInvalid` cả 5 |
+| T02 | AC-05, R4, `DocumentImageInvalid` | Unit | Validator | Byte đầu của HEIC, PDF, EXE (`4D 5A`), SVG, tệp 2 byte, `RIFF` nhưng không có `WEBP` | `DocumentImageInvalid` cả 6 |
 | T03 | AC-01, R4 | Unit | Validator | Byte đầu của JPG, PNG, WEBP | Hợp lệ, stream về vị trí 0 |
 | T04 | AC-06, R5, `DocumentImageRequired`, `DocumentImageTooLarge` | Unit | Validator | null, 0 byte, 5.000.000 byte, 5.000.001 byte | `DocumentImageRequired` x2, hợp lệ, `DocumentImageTooLarge` |
 | T05 | R3, R5 | Unit | Validator | `type` null kèm ảnh null. Tệp EXE 6 MB | Lần 1 có 2 lỗi. Lần 2 chỉ có `DocumentImageTooLarge` |
@@ -436,6 +446,11 @@ Integration test dùng `FakeFileStorage` thay Cloudinary: nhớ ảnh đã tải
 | T25 | R1 | Integration | An đang đăng nhập, bị `Banned`, xóa cache `permissions:{userId}` | Tải ảnh | 403 `Auth.Forbidden`. Ảnh cũ vẫn còn |
 | T26 | AC-07, R6 | Thủ công | Cloudinary của môi trường dev | Tải 1 ảnh, xem trên trang quản lý, mở địa chỉ không chữ ký bằng trình duyệt ẩn danh | Ảnh ở chế độ `authenticated`, không xem được |
 | T27 | US mục 9 | Thủ công | API chạy bằng Kestrel (test server trong bộ nhớ không áp giới hạn 10 MB) | Gửi thẳng tệp 50 MB | 413, không có dòng mới |
+| T28 | R12 | Unit | `CloudinaryFileStorage`, HTTP client giả không bao giờ trả lời | Gọi `UploadPrivateAsync` với timeout tải lên rất ngắn, có truyền token chưa bị hủy | Ném `OperationCanceledException`, không treo. Mặc định là 30 giây |
+| T29 | R10, mục 9 | Unit | Tải lên xong, đếm lại bị lỗi. Làm lại với hàm xóa cũng lỗi | Handle | Ném đúng exception của lần đếm cả 2, có gọi `DeletePrivateAsync` đúng key, không thêm dòng |
+| T30 | R4, R10, `DocumentImageInvalid` | Unit, Integration | Nơi lưu trả `null` | Handle, rồi gọi API | `DocumentImageInvalid`, không khóa, không thêm dòng. API trả 422, mã nằm ở `code` |
+| T31 | R4, R12 | Unit | HTTP client giả trả 400 `Invalid image file`, 400 `Failed to ping image`, 400 lỗi khác, 401, 500 | Gọi `UploadPrivateAsync` | 2 ca đầu trả `null`. 3 ca sau ném exception |
+| T32 | Mục 9 | Unit | HTTP client giả không bao giờ trả lời | Gọi `DeletePrivateAsync` với timeout xóa rất ngắn | Ném exception, không treo. Mặc định là 5 giây |
 
 ## 11. External API
 
@@ -443,11 +458,13 @@ Cloudinary, qua `CloudinaryDotNet` 1.28.0 có sẵn. Không thêm package, khôn
 
 | Hàm | Gọi | Tham số chính |
 | --- | --- | --- |
-| `UploadPrivateAsync(FileUpload, ct)` trả `storageKey` | `UploadAsync(ImageUploadParams)` | `Type = "authenticated"`, `Folder = "{FolderPrefix}/owner-documents"`, không đặt `PublicId` |
+| `UploadPrivateAsync(FileUpload, ct)` trả `storageKey`, hoặc `null` khi tệp không phải ảnh | `UploadAsync(ImageUploadParams)` | `Type = "authenticated"`, `Folder = "{FolderPrefix}/owner-documents"`, không đặt `PublicId` |
 | `DeletePrivateAsync(storageKey, ct)` | `DestroyAsync(DeletionParams)` | `Type = "authenticated"`. Thiếu thì Cloudinary tìm ảnh công khai và không xóa được |
 
 - `UploadPrivateAsync` vẫn qua `Validate` có sẵn. Handler truyền tên tệp và content type theo định dạng đã nhận dạng, không truyền giá trị client gửi.
-- Timeout 30 giây (`Api.Timeout`), áp cho mọi lời gọi Cloudinary.
+- Timeout 30 giây khi tải lên: tạo `CancellationTokenSource.CreateLinkedTokenSource(ct)`, gọi `CancelAfter(30 giây)`, truyền token đó vào `UploadAsync`. Không dựa vào `Api.Timeout`, vì SDK 1.28.0 bỏ qua nó khi có truyền token. Mốc thời gian phải đổi được trong test.
+- Timeout 5 giây khi xóa: dùng `Api.Timeout`, vì `DestroyAsync` không nhận token.
+- Tệp không phải ảnh: HTTP 400 kèm câu `Invalid image file` hoặc `Failed to ping image` (thử trên Cloudinary dev ngày 2027-01-02 với JPG và PNG hỏng). Chỉ nhận đúng 2 câu này, mọi lỗi khác là lỗi nơi lưu, để lỗi của hệ thống không bị báo thành lỗi của khách.
 - Không tự thử lại khi lỗi. Khách bấm tải lại.
 - US-IDENTITY-005 tạo link có hạn từ `storage_key` bằng `DownloadPrivate(..., type, expiresAt)` của cùng SDK.
 
@@ -456,8 +473,8 @@ Cloudinary, qua `CloudinaryDotNet` 1.28.0 có sẵn. Không thêm package, khôn
 | # | Nội dung | Trạng thái |
 | --- | --- | --- |
 | 1 | `users.LockAsync` nằm ở TDD-IDENTITY-002 (PR #84), chưa có trên `develop` | PR #84 phải merge trước khi code TDD này. Không viết lại hàm |
-| 2 | Ảnh thừa trên Cloudinary khi commit lỗi, client ngắt, hoặc xóa lỗi | Chấp nhận. Dọn ảnh thừa thuộc US khác |
-| 3 | Tệp có phần đầu giống ảnh nhưng bên trong hỏng: qua validator, Cloudinary từ chối, khách thấy M8 thay vì M4 | Chấp nhận. Không có mã ảnh, không tính lượt |
+| 2 | Ảnh thừa trên Cloudinary khi commit lỗi, server dừng, hết 30 giây lúc tải lên, hoặc xóa lỗi | Chấp nhận. US khác viết job dọn: liệt kê thư mục `owner-documents`, xóa ảnh không có dòng trong database và đã cũ hơn 24 giờ |
+| 3 | WEBP có phần đầu đúng nhưng bên trong hỏng: Cloudinary trả 500 `General Error`, giống hệt lúc Cloudinary gặp sự cố, nên khách thấy M8 thay vì M4. JPG và PNG hỏng thì báo đúng M4 | Chấp nhận. Không có mã ảnh, không tính lượt |
 | 4 | Giữ 1 kết nối database trong lúc tải lên Cloudinary | Chấp nhận, có timeout 30 giây. Đông người tải cùng lúc thì xem lại |
 | 5 | Tệp trên 10 MB trả 413 với câu chung, không phải M5 | Đúng US mục 9: màn hình tự kiểm và báo M5 trước khi gửi, hệ thống chỉ cần từ chối |
 | 6 | `Cloudinary:MaxFileSizeBytes` đặt nhỏ hơn 5.000.000 thì ảnh hợp lệ bị lỗi 500 | Giữ mặc định 5.000.000 ở mọi môi trường |
@@ -476,3 +493,5 @@ Cloudinary, qua `CloudinaryDotNet` 1.28.0 có sẵn. Không thêm package, khôn
 | Version | Ngày | Ai | Thay đổi |
 | --- | --- | --- | --- |
 | 1 | 2026-12-30 | nhattam3101 | Tạo mới |
+| 2 | 2027-01-02 | kelangthang | Sửa theo review vòng 1: timeout khi tải lên đặt trên token (mục 11). Thêm T28 |
+| 3 | 2027-01-02 | kelangthang | Xóa ảnh vừa tải khi khóa hoặc đếm lại bị lỗi. JPG, PNG hỏng báo M4. Lệnh xóa chờ tối đa 5 giây, ghi rõ lúc xóa có giữ khóa. Thêm T29–T32 |
