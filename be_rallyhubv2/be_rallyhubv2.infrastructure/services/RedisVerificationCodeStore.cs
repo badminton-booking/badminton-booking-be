@@ -54,9 +54,37 @@ public sealed class RedisVerificationCodeStore(IConnectionMultiplexer redis, Red
           return 'Verified'                                                                                                                                                 
           """;
 
-    public async Task<IssueOutcome> IssueAsync(string email, string codeHash, CancellationToken cancellationToken)
+    // Reset phải so mã trước khi xét trạng thái đã dùng (R10).
+    private const string AttemptResetScript = """
+        local key, now = KEYS[1], tonumber(ARGV[1])
+        if redis.call('EXISTS', key) == 0 then return 'NoCode' end
+
+        if redis.call('HGET', key, 'hash') ~= ARGV[2] then
+            if redis.call('HINCRBY', key, 'attempts', 1) >= tonumber(ARGV[3]) then
+                redis.call('HSET', key, 'state', 'cancelled')
+            end
+            return 'Wrong'
+        end
+
+        local state = redis.call('HGET', key, 'state')
+        if state == 'used' then return 'AlreadyUsed' end
+        if state == 'cancelled' or now - tonumber(redis.call('HGET', key, 'sentAt')) > tonumber(ARGV[4]) then
+            return 'Expired'
+        end
+
+        redis.call('HSET', key, 'state', 'used')
+        return 'Verified'
+        """;
+
+    public Task<IssueOutcome> IssueAsync(string email, string codeHash, CancellationToken cancellationToken)
+        => IssueByKeyAsync($"rallyhub:verify:{email}", codeHash, cancellationToken);
+
+    public Task<IssueOutcome> IssueResetAsync(string email, string codeHash, CancellationToken cancellationToken)
+        => IssueByKeyAsync($"rallyhub:reset:{email}", codeHash, cancellationToken);
+
+    private async Task<IssueOutcome> IssueByKeyAsync(RedisKey key, string codeHash, CancellationToken cancellationToken)
     {
-        RedisKey[] keys = [$"rallyhub:verify:{email}"];
+        RedisKey[] keys = [key];
         RedisValue[] args =
         [
             timeProvider.GetUtcNow().ToUnixTimeMilliseconds(),//agr1
@@ -96,6 +124,30 @@ public sealed class RedisVerificationCodeStore(IConnectionMultiplexer redis, Red
             var result = await guard.ExecuteAsync(
                 x => redis.GetDatabase().ScriptEvaluateAsync(AttemptScript, keys, args), cancellationToken);
 
+            return Enum.Parse<CodeAttemptOutcome>((string)result!);
+        }
+        catch (RedisUnavailableException e)
+        {
+            throw new VerificationStoreUnavailableException("Redis is unavailable", e);
+        }
+    }
+
+    public async Task<CodeAttemptOutcome> AttemptResetAsync(string email, string codeHash,
+        CancellationToken cancellationToken)
+    {
+        RedisKey[] keys = [$"rallyhub:reset:{email}"];
+        RedisValue[] args =
+        [
+            timeProvider.GetUtcNow().ToUnixTimeMilliseconds(),
+            codeHash,
+            VerificationCodeSender.MaxAttempts,
+            VerificationCodeSender.CodeLifetimeMs
+        ];
+
+        try
+        {
+            var result = await guard.ExecuteAsync(
+                x => redis.GetDatabase().ScriptEvaluateAsync(AttemptResetScript, keys, args), cancellationToken);
             return Enum.Parse<CodeAttemptOutcome>((string)result!);
         }
         catch (RedisUnavailableException e)

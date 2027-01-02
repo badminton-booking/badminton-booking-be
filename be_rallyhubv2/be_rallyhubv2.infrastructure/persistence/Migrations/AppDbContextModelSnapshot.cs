@@ -17,7 +17,7 @@ namespace be_rallyhubv2.infrastructure.persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "8.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
@@ -1887,6 +1887,65 @@ namespace be_rallyhubv2.infrastructure.persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("be_rallyhubv2.domain.entities.OwnerRequestDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid?>("OwnerRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_request_id");
+
+                    b.Property<DateTimeOffset>("QuotaStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("quota_started_at");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_owner_request_documents");
+
+                    b.HasIndex("OwnerRequestId")
+                        .HasDatabaseName("ix_owner_request_documents_owner_request_id");
+
+                    b.HasIndex(new[] { "UserId", "QuotaStartedAt" }, "ix_owner_request_documents_user_quota")
+                        .HasDatabaseName("ix_owner_request_documents_user_quota");
+
+                    b.ToTable("owner_request_documents", (string)null);
+                });
+
             modelBuilder.Entity("be_rallyhubv2.domain.entities.Permission", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3140,6 +3199,26 @@ namespace be_rallyhubv2.infrastructure.persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_owner_requests_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("be_rallyhubv2.domain.entities.OwnerRequestDocument", b =>
+                {
+                    b.HasOne("be_rallyhubv2.domain.entities.OwnerRequest", "OwnerRequest")
+                        .WithMany()
+                        .HasForeignKey("OwnerRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_owner_request_documents_owner_requests_owner_request_id");
+
+                    b.HasOne("be_rallyhubv2.domain.entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_owner_request_documents_users_user_id");
+
+                    b.Navigation("OwnerRequest");
 
                     b.Navigation("User");
                 });

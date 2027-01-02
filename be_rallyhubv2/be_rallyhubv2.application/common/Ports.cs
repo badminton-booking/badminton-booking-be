@@ -28,6 +28,10 @@ public interface IFileStorage
 {
     Task<StoredFile> UploadAsync(FileUpload upload, CancellationToken cancellationToken);
     Task DeleteAsync(string storageKey, CancellationToken cancellationToken);
+
+    // Ảnh riêng tư: chỉ trả storage key, không có đường link công khai
+    Task<string> UploadPrivateAsync(FileUpload upload, CancellationToken cancellationToken);
+    Task DeletePrivateAsync(string storageKey, CancellationToken cancellationToken);
 }
 
 public sealed record GoogleIdentity(string Subject, string Email, bool EmailVerified, string? FullName, string? PictureUrl);
@@ -71,8 +75,9 @@ public interface IVerificationCodeStore
 {
     Task EnsureAvailableAsync(CancellationToken cancellationToken);
     Task<IssueOutcome> IssueAsync(string email, string codeHash, CancellationToken cancellationToken);
+    Task<IssueOutcome> IssueResetAsync(string email, string codeHash, CancellationToken cancellationToken);
     Task<CodeAttemptOutcome> AttemptAsync(string email, string codeHash, bool passwordOk, CancellationToken cancellationToken);
-
+    Task<CodeAttemptOutcome> AttemptResetAsync(string email, string codeHash, CancellationToken cancellationToken);
 }
 
 public sealed class VerificationStoreUnavailableException(string message, Exception? inner = null) : Exception(message, inner);

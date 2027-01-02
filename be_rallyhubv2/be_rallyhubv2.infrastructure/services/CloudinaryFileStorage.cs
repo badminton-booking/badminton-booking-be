@@ -4,6 +4,8 @@ using CloudinaryDotNet.Actions;
 using CloudinaryDotNet;
 using Microsoft.Extensions.Options;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("be_rallyhubv2.tests.unit")]
+
 namespace be_rallyhubv2.infrastructure.services;
 
 public sealed class CloudinaryFileStorage : IFileStorage
@@ -22,6 +24,7 @@ public sealed class CloudinaryFileStorage : IFileStorage
     {
         _options = options.Value;
         _cloudinary = new Cloudinary(new Account(_options.CloudName, _options.ApiKey, _options.ApiSecret));
+        _cloudinary.Api.Timeout = 30_000;
     }
 
 
@@ -51,6 +54,34 @@ public sealed class CloudinaryFileStorage : IFileStorage
         if (result.Error is not null)
             throw new InvalidOperationException($"Cloudinary delete failed: {result.Error.Message}");
     }
+
+    public async Task<string> UploadPrivateAsync(FileUpload upload, CancellationToken cancellationToken)
+    {
+        Validate(upload);
+        var result = await _cloudinary.UploadAsync(PrivateUploadParams(upload), cancellationToken);
+        if (result.Error is not null || string.IsNullOrWhiteSpace(result.PublicId))
+            throw new InvalidOperationException("Cloudinary private upload failed.");
+
+        return result.PublicId;
+    }
+
+    public async Task DeletePrivateAsync(string storageKey, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = await _cloudinary.DestroyAsync(PrivateDeletionParams(storageKey));
+        if (result.Error is not null)
+            throw new InvalidOperationException("Cloudinary private delete failed.");
+    }
+
+    internal ImageUploadParams PrivateUploadParams(FileUpload upload) => new()
+    {
+        File = new FileDescription(upload.FileName, upload.Content),
+        Folder = $"{_options.FolderPrefix}/{upload.Folder}",
+        Type = "authenticated"
+    };
+
+    internal static DeletionParams PrivateDeletionParams(string storageKey)
+        => new(storageKey) { Type = "authenticated" };
 
     private void Validate(FileUpload upload)
     {
