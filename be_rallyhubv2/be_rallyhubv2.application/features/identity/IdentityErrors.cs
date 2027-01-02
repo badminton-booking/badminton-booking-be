@@ -28,15 +28,12 @@ public static class IdentityErrors
     public static readonly Error VerificationCodeInvalid = Error.Validation("Identity.VerificationCodeInvalid");
     public static readonly Error RegistrationBanned = Error.Forbidden("Identity.RegistrationBanned");
 
-<<<<<<< HEAD
     public static readonly Error DocumentTypeRequired = Error.Validation("Identity.DocumentTypeRequired");
     public static readonly Error DocumentImageRequired = Error.Validation("Identity.DocumentImageRequired");
     public static readonly Error DocumentImageTooLarge = Error.Validation("Identity.DocumentImageTooLarge");
     public static readonly Error DocumentImageInvalid = Error.Validation("Identity.DocumentImageInvalid");
     public static readonly Error DocumentUploadTooMany = Error.Failure("Identity.DocumentUploadTooMany");
 
-}
-=======
     // Quên và đổi mật khẩu (TDD-IDENTITY-002 mục 8)
     public static readonly Error ResetCodeInvalid = Error.Failure("Identity.ResetCodeInvalid");
     public static readonly Error ResetCodeExpired = Error.Failure("Identity.ResetCodeExpired");
@@ -44,4 +41,3 @@ public static class IdentityErrors
     public static readonly Error PasswordNotSet = Error.Conflict("Identity.PasswordNotSet");
     public static readonly Error PasswordUnchanged = Error.Failure("Identity.PasswordUnchanged");
 }
->>>>>>> origin/feature/identity-password

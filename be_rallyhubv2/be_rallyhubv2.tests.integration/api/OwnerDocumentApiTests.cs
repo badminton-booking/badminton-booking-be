@@ -179,7 +179,7 @@ public class OwnerDocumentApiTests(OwnerDocumentApiFactory factory) : IClassFixt
         Assert.Equal([20, 1], batches);
     }
 
-    [Fact(Skip = "Chờ validator của Huy, ghép xong thì bỏ Skip"), Trait("Spec", "TDD-IDENTITY-003/T20")]
+    [Fact, Trait("Spec", "TDD-IDENTITY-003/T20")]
     public async Task Rejected_files_do_not_use_the_quota()
     {
         var (client, _) = await CustomerAsync();
